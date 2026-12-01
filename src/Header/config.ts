@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { link } from '@/fields/link'
-import { revalidateHeader } from './hooks/revalidateHeader'
+import { revalidateGlobal } from '../hooks/revalidate'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -44,6 +44,6 @@ export const Header: GlobalConfig = {
     },
   ],
   hooks: {
-    afterChange: [revalidateHeader],
+    afterChange: [revalidateGlobal({ tags: ['global_header'] })],
   },
 }

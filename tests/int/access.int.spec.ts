@@ -4,6 +4,8 @@ import { isAdmin, isAdminField, isAdminOrSelf } from '@/access/isAdmin'
 import { authenticated } from '@/access/authenticated'
 import { anyone } from '@/access/anyone'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+import { ContactSubmissions } from '@/collections/ContactSubmissions'
+import { Volunteers } from '@/collections/Volunteers'
 
 const req = (user: unknown) => ({ req: { user } }) as never
 
@@ -58,4 +60,16 @@ describe('baseline access functions', () => {
     expect(authenticatedOrPublished(req(editor))).toBe(true)
     expect(authenticatedOrPublished(req(null))).toEqual({ _status: { equals: 'published' } })
   })
+})
+
+describe('public submission collections', () => {
+  it.each([ContactSubmissions, Volunteers])(
+    '$slug cannot be created over the public REST API, only through the guarded routes',
+    (collection) => {
+      const create = collection.access?.create as (args: never) => unknown
+      expect(create(req(null))).toBe(false)
+      expect(create(req(editor))).toBe(false)
+      expect(create(req(admin))).toBe(true)
+    },
+  )
 })

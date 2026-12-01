@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next'
 
+import { LUMA_HOSTNAMES } from './src/utilities/lumaHosts'
+
 const baselineHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -15,37 +17,93 @@ const baselineHeaders = [
   },
 ]
 
-const buildContentSecurityPolicy = () => {
-  const mediaOrigin = process.env.S3_PUBLIC_URL ? new URL(process.env.S3_PUBLIC_URL).origin : ''
+const originOf = (value?: string): string => {
+  if (!value) return ''
+  try {
+    return new URL(value).origin
+  } catch {
+    return ''
+  }
+}
 
-  return [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
-    "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${mediaOrigin} https://www.googletagmanager.com https://www.google-analytics.com`,
-    "font-src 'self' data:",
-    `connect-src 'self' ${mediaOrigin} https://www.google-analytics.com https://region1.google-analytics.com`,
-    "frame-src 'self' https://lu.ma",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'self'",
-    'report-uri /api/csp-report',
-    "report-to 'csp-endpoint'",
-  ]
-    .filter(Boolean)
+const GOOGLE_ANALYTICS = [
+  'https://*.googletagmanager.com',
+  'https://*.google-analytics.com',
+  'https://*.analytics.google.com',
+]
+
+const VERCEL_TOOLBAR = {
+  script: ['https://vercel.live'],
+  connect: ['https://vercel.live', 'wss://ws-us3.pusher.com'],
+  img: ['https://vercel.live', 'https://vercel.com'],
+  frame: ['https://vercel.live'],
+  font: ['https://vercel.live', 'https://assets.vercel.com'],
+  style: ['https://vercel.live'],
+}
+
+type Directives = Record<string, string[]>
+
+const serialize = (directives: Directives): string =>
+  Object.entries(directives)
+    .map(([name, sources]) => [name, ...new Set(sources.filter(Boolean))].join(' '))
     .join('; ')
+
+export const buildContentSecurityPolicy = ({
+  allowEval = process.env.NODE_ENV !== 'production',
+  preview = process.env.VERCEL_ENV === 'preview',
+  mediaOrigin = originOf(process.env.S3_PUBLIC_URL),
+  sentryOrigin = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN),
+}: {
+  allowEval?: boolean
+  preview?: boolean
+  mediaOrigin?: string
+  sentryOrigin?: string
+} = {}): string => {
+  const toolbar = (key: keyof typeof VERCEL_TOOLBAR) => (preview ? VERCEL_TOOLBAR[key] : [])
+
+  return serialize({
+    'default-src': ["'self'"],
+    'script-src': [
+      "'self'",
+      "'unsafe-inline'",
+      allowEval ? "'unsafe-eval'" : '',
+      ...GOOGLE_ANALYTICS,
+      ...toolbar('script'),
+    ],
+    'style-src': ["'self'", "'unsafe-inline'", ...toolbar('style')],
+    'img-src': ["'self'", 'data:', 'blob:', mediaOrigin, ...GOOGLE_ANALYTICS, ...toolbar('img')],
+    'media-src': ["'self'", 'blob:', mediaOrigin],
+    'font-src': ["'self'", 'data:', ...toolbar('font')],
+    'connect-src': ["'self'", mediaOrigin, sentryOrigin, ...GOOGLE_ANALYTICS, ...toolbar('connect')],
+    'frame-src': ["'self'", ...LUMA_HOSTNAMES.map((host) => `https://${host}`), ...toolbar('frame')],
+    'worker-src': ["'self'", 'blob:'],
+    'object-src': ["'none'"],
+    'base-uri': ["'self'"],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'self'"],
+    'upgrade-insecure-requests': [],
+    'report-uri': ['/api/csp-report'],
+    'report-to': ['csp-endpoint'],
+  })
 }
 
-export const headers: NextConfig['headers'] = async () => {
-  return [
-    {
-      source: '/:path*',
-      headers: [
-        ...baselineHeaders,
-        { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
-        { key: 'Content-Security-Policy-Report-Only', value: buildContentSecurityPolicy() },
-      ],
-    },
-  ]
-}
+export const headers: NextConfig['headers'] = async () => [
+  {
+    source: '/:path((?!admin(?:/|$)).*)',
+    headers: [
+      ...baselineHeaders,
+      { key: 'Content-Security-Policy', value: buildContentSecurityPolicy() },
+    ],
+  },
+  {
+    source: '/admin/:path*',
+    headers: [
+      ...baselineHeaders,
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+      {
+        key: 'Content-Security-Policy-Report-Only',
+        value: buildContentSecurityPolicy({ allowEval: true }),
+      },
+    ],
+  },
+]

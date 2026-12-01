@@ -31,6 +31,13 @@ describe('guardSubmission', () => {
     if (!result.ok) expect(result.response.status).toBe(400)
   })
 
+  it.each(['null', '[]', '"a@b.com"', '42'])('rejects a non-object JSON body (%s)', async (body) => {
+    const result = await guardSubmission(post(body, {}, `198.51.100.${30 + body.length}`))
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.response.status).toBe(400)
+  })
+
   it('rejects an oversized body by declared content-length', async () => {
     const result = await guardSubmission(
       post({ email: 'a@b.com' }, { 'content-length': String(64 * 1024) }, '198.51.100.4'),

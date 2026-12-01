@@ -3,7 +3,12 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import { slugField } from 'payload'
-import { revalidateDeleteSponsor, revalidateSponsor } from './hooks/revalidateSponsor'
+import { revalidateOnChange } from '../../hooks/revalidate'
+
+const sponsorRevalidation = revalidateOnChange({
+  paths: ['/sponsors', '/', '/events'],
+  tags: ['sponsors', 'events'],
+})
 
 export const Sponsors: CollectionConfig<'sponsors'> = {
   slug: 'sponsors',
@@ -14,8 +19,8 @@ export const Sponsors: CollectionConfig<'sponsors'> = {
     update: authenticated,
   },
   hooks: {
-    afterChange: [revalidateSponsor],
-    afterDelete: [revalidateDeleteSponsor],
+    afterChange: [sponsorRevalidation.afterChange],
+    afterDelete: [sponsorRevalidation.afterDelete],
   },
   defaultPopulate: {
     name: true,

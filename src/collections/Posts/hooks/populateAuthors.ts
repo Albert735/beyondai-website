@@ -1,46 +1,56 @@
-import type { CollectionAfterReadHook } from 'payload'
+import type { CollectionAfterReadHook, PayloadRequest } from 'payload'
 
 const DEFAULT_AUTHOR_NAME = 'Beyond AI'
 
+type Author = { id: number | string; name?: string | null }
+
+const AUTHOR_CACHE = Symbol.for('beyond-ai.populateAuthors.cache')
+
+const authorCache = (req: PayloadRequest): Map<string, Author | null> => {
+  const context = req.context as Record<symbol, Map<string, Author | null> | undefined>
+  return (context[AUTHOR_CACHE] ??= new Map())
+}
+
+const lookupAuthors = async (req: PayloadRequest, ids: string[]): Promise<Author[]> => {
+  const cache = authorCache(req)
+  const missing = ids.filter((id) => !cache.has(id))
+
+  if (missing.length > 0) {
+    const { docs } = await req.payload.find({
+      collection: 'users',
+      depth: 0,
+      pagination: false,
+      req,
+      select: { name: true },
+      where: { id: { in: missing } },
+    })
+    for (const id of missing) cache.set(id, null)
+    for (const user of docs) cache.set(String(user.id), { id: user.id, name: user.name })
+  }
+
+  return ids.flatMap((id) => cache.get(id) ?? [])
+}
+
 export const populateAuthors: CollectionAfterReadHook = async ({ doc, req }) => {
-  if (doc?.authorName) {
+  if (!doc) return doc
+
+  if (doc.authorName) {
     doc.populatedAuthors = [{ id: 'manual', name: doc.authorName }]
     return doc
   }
 
-  if (Array.isArray(doc?.authors) && doc.authors.length > 0) {
-    const ids = doc.authors
-      .map((author: unknown) =>
-        typeof author === 'object' && author ? (author as { id?: unknown }).id : author,
-      )
-      .filter((id: unknown) => id !== undefined && id !== null)
+  const ids: string[] = (Array.isArray(doc.authors) ? doc.authors : [])
+    .map((author: unknown) =>
+      typeof author === 'object' && author ? (author as { id?: unknown }).id : author,
+    )
+    .filter((id: unknown) => id !== undefined && id !== null)
+    .map(String)
 
-    if (ids.length > 0) {
-      const { docs } = await req.payload.find({
-        collection: 'users',
-        where: { id: { in: ids } },
-        depth: 0,
-        limit: ids.length,
-        pagination: false,
-        req,
-      })
+  const authors = ids.length > 0 ? await lookupAuthors(req, ids) : []
 
-      type FoundUser = (typeof docs)[number]
-      const byId = new Map<string, FoundUser>(docs.map((user: FoundUser) => [String(user.id), user]))
-      const ordered = ids
-        .map((id: unknown) => byId.get(String(id)))
-        .filter((user: FoundUser | undefined): user is FoundUser => Boolean(user))
-
-      if (ordered.length > 0) {
-        doc.populatedAuthors = ordered.map((user: FoundUser) => ({
-          id: user.id,
-          name: user.name,
-        }))
-      }
-    }
-  }
-
-  if (doc && (!doc.populatedAuthors || doc.populatedAuthors.length === 0)) {
+  if (authors.length > 0) {
+    doc.populatedAuthors = authors.map(({ id, name }) => ({ id, name }))
+  } else if (!doc.populatedAuthors?.length) {
     doc.populatedAuthors = [{ id: 'manual', name: DEFAULT_AUTHOR_NAME }]
   }
 

@@ -21,35 +21,22 @@ export const ArchiveBlock: React.FC<
   if (populateBy === 'collection') {
     const payload = await getPayload({ config: configPromise })
 
-    const flattenedCategories = categories?.map((category) => {
-      if (typeof category === 'object') return category.id
-      else return category
-    })
+    const categoryIds = (categories ?? []).map((category) =>
+      typeof category === 'object' ? category.id : category,
+    )
 
-    const fetchedPosts = await payload.find({
+    const { docs } = await payload.find({
       collection: 'posts',
       depth: 1,
       limit,
-      ...(flattenedCategories && flattenedCategories.length > 0
-        ? {
-            where: {
-              categories: {
-                in: flattenedCategories,
-              },
-            },
-          }
-        : {}),
+      overrideAccess: false,
+      sort: '-publishedAt',
+      ...(categoryIds.length > 0 && { where: { categories: { in: categoryIds } } }),
     })
 
-    posts = fetchedPosts.docs
+    posts = docs
   } else {
-    if (selectedDocs?.length) {
-      const filteredSelectedPosts = selectedDocs.map((post) => {
-        if (typeof post.value === 'object') return post.value
-      }) as Post[]
-
-      posts = filteredSelectedPosts
-    }
+    posts = (selectedDocs ?? []).flatMap(({ value }) => (typeof value === 'object' ? [value] : []))
   }
 
   return (

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 import { getThemeStyle } from '@/utilities/getThemeStyle'
-import { isSafeHref, resolveLinkHref } from '@/utilities/resolveLinkHref'
+import { docHref, isSafeHref, resolveLinkHref } from '@/utilities/resolveLinkHref'
 import { LUMA_HOSTNAMES, validateUrlField, validateHostedUrlField } from '@/fields/validateUrlField'
 import type { SiteSetting } from '@/payload-types'
 
@@ -91,5 +91,17 @@ describe('URL field validators', () => {
     expect(validateHostedUrlField(LUMA_HOSTNAMES)('https://luma.com/zd5btlea', opts)).toBe(true)
     expect(validate('https://evil.example/abc', opts)).toEqual(expect.any(String))
     expect(validate('http://lu.ma/abc', opts)).toEqual(expect.any(String))
+  })
+})
+
+describe('docHref', () => {
+  it('routes pages at the root, with home at /', () => {
+    expect(docHref('pages', 'about')).toBe('/about')
+    expect(docHref('pages', 'home')).toBe('/')
+  })
+
+  it('prefixes other collections with their slug', () => {
+    expect(docHref('posts', 'hello')).toBe('/posts/hello')
+    expect(docHref('events', 'ai-watch-12')).toBe('/events/ai-watch-12')
   })
 })
