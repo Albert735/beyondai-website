@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { cache } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { FAQ } from '@/components/FAQ'
@@ -8,11 +7,9 @@ import { Media } from '@/components/Media'
 import { AnimatedStats } from '@/components/AnimatedStats'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
+import { queryBySlug } from '@/utilities/queryBySlug'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { Reveal } from '@/components/Reveal'
-import configPromise from '@payload-config'
-import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
-import { draftMode } from 'next/headers'
 
 import type { NyansaFuture } from '@/payload-types'
 
@@ -25,7 +22,7 @@ const stats = [
 
 export default async function NyansaFuturesPage() {
   const data = (await getCachedGlobal('nyansa-futures', 1)()) as NyansaFuture
-  const cmsPage = await queryNyansaFuturesPage()
+  const cmsPage = await queryBySlug('pages', 'nyansa-futures')
 
   const faqItems =
     data?.faq?.map((item) => ({
@@ -332,7 +329,7 @@ export default async function NyansaFuturesPage() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await queryNyansaFuturesPage()
+  const page = await queryBySlug('pages', 'nyansa-futures')
   if (page) return generateMeta({ doc: page, path: '/nyansa-futures' })
   return {
     alternates: { canonical: '/nyansa-futures' },
@@ -341,23 +338,3 @@ export async function generateMetadata(): Promise<Metadata> {
       'Nyansa Futures gathers policymakers, innovators, academics, and civil society to discuss AI governance and digital transformation in Africa.',
   }
 }
-
-const queryNyansaFuturesPage = cache(
-  async (): Promise<RequiredDataFromCollectionSlug<'pages'> | null> => {
-    const { isEnabled: draft } = await draftMode()
-    const payload = await getPayload({ config: configPromise })
-
-    const result = await payload.find({
-      collection: 'pages',
-      draft,
-      limit: 1,
-      pagination: false,
-      overrideAccess: draft,
-      where: {
-        slug: { equals: 'nyansa-futures' },
-      },
-    })
-
-    return result.docs?.[0] || null
-  },
-)

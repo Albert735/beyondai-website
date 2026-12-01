@@ -2,16 +2,16 @@ import type { Metadata } from 'next'
 
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import React from 'react'
 import RichText from '@/components/RichText'
 
 import type { Post } from '@/payload-types'
 
 import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
+import { decodeSlug, queryBySlug } from '@/utilities/queryBySlug'
+import { notFound } from 'next/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ReadingProgressBar } from '@/components/ReadingProgressBar'
 import { ShareBar } from '@/components/ShareBar'
@@ -35,9 +35,10 @@ type Args = {
 export default async function Post({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
   const { slug = '' } = await paramsPromise
-  const decodedSlug = decodeURIComponent(slug)
+  const decodedSlug = decodeSlug(slug)
+  if (!decodedSlug) notFound()
   const url = '/posts/' + decodedSlug
-  const post = await queryPostBySlug({ slug: decodedSlug })
+  const post = await queryBySlug('posts', decodedSlug)
 
   if (!post) return <PayloadRedirects url={url} />
 
@@ -89,8 +90,9 @@ export default async function Post({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = '' } = await paramsPromise
-  const decodedSlug = decodeURIComponent(slug)
-  const post = await queryPostBySlug({ slug: decodedSlug })
+  const decodedSlug = decodeSlug(slug)
+  if (!decodedSlug) return {}
+  const post = await queryBySlug('posts', decodedSlug)
 
   return generateMeta({
     doc: post,
@@ -101,24 +103,3 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     path: `/posts/${decodedSlug}`,
   })
 }
-
-const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {
-  const { isEnabled: draft } = await draftMode()
-
-  const payload = await getPayload({ config: configPromise })
-
-  const result = await payload.find({
-    collection: 'posts',
-    draft,
-    limit: 1,
-    overrideAccess: draft,
-    pagination: false,
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
-  })
-
-  return result.docs?.[0] || null
-})

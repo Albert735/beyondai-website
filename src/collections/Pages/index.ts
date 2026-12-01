@@ -28,9 +28,8 @@ import { VolunteerFormBlock } from '../../blocks/VolunteerFormBlock/config'
 import { SponsorInquiryFormBlock } from '../../blocks/SponsorInquiryFormBlock/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
-import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
-import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
+import { revalidateRoutedDoc } from '../../hooks/revalidate'
 
 import {
   MetaDescriptionField,
@@ -39,6 +38,11 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
+
+const pageRevalidation = revalidateRoutedDoc({
+  toPath: (slug) => (slug === 'home' ? '/' : `/${slug}`),
+  tags: ['pages-sitemap'],
+})
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
@@ -154,13 +158,15 @@ export const Pages: CollectionConfig<'pages'> = {
       admin: {
         position: 'sidebar',
       },
+      hooks: {
+        beforeChange: [({ siblingData, value }) => value || (siblingData._status === 'published' ? new Date() : value)],
+      },
     },
     slugField(),
   ],
   hooks: {
-    afterChange: [revalidatePage],
-    beforeChange: [populatePublishedAt],
-    afterDelete: [revalidateDelete],
+    afterChange: [pageRevalidation.afterChange],
+    afterDelete: [pageRevalidation.afterDelete],
   },
   versions: {
     drafts: {

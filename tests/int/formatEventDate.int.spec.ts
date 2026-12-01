@@ -44,6 +44,12 @@ describe('event date formatting', () => {
     expect(eventDateRange(EVENING, '2026-03-16T18:30:00.000Z')).toBe('March 14 - 16, 2026')
   })
 
+  it('names both months when a same-year range crosses a month boundary', () => {
+    expect(eventDateRange('2026-11-30T10:00:00.000Z', '2026-12-02T10:00:00.000Z')).toBe(
+      'November 30 - December 2, 2026',
+    )
+  })
+
   it('shows both years when a range crosses a year boundary', () => {
     expect(eventDateRange('2026-12-30T10:00:00.000Z', '2027-01-02T10:00:00.000Z')).toBe(
       'December 30, 2026 - January 2, 2027',

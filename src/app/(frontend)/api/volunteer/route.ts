@@ -39,8 +39,12 @@ export async function POST(request: Request) {
   }
 
   const areasOfInterest = Array.isArray(data.areasOfInterest)
-    ? (data.areasOfInterest.filter((a): a is Area => AREAS.includes(a as Area)).slice(0, AREAS.length))
+    ? [...new Set(data.areasOfInterest.filter((a): a is Area => AREAS.includes(a as Area)))]
     : undefined
+  const phone = trim(data.phone, 40)
+  const city = trim(data.city, 100)
+  const country = trim(data.country, 100)
+  const message = trim(data.message, 5000)
 
   try {
     const payload = await getPayload({ config: configPromise })
@@ -50,11 +54,11 @@ export async function POST(request: Request) {
       data: {
         name,
         email,
-        phone: trim(data.phone, 40),
-        city: trim(data.city, 100),
-        country: trim(data.country, 100),
+        phone,
+        city,
+        country,
         areasOfInterest,
-        message: trim(data.message, 5000),
+        message,
       },
     })
 
@@ -63,11 +67,11 @@ export async function POST(request: Request) {
       lines: [
         `Name: ${name}`,
         `Email: ${email}`,
-        data.phone ? `Phone: ${trim(data.phone, 40)}` : null,
-        `Location: ${[trim(data.city, 100), trim(data.country, 100)].filter(Boolean).join(', ') || '—'}`,
+        phone ? `Phone: ${phone}` : null,
+        `Location: ${[city, country].filter(Boolean).join(', ') || '—'}`,
         areasOfInterest?.length ? `Interested in: ${areasOfInterest.join(', ')}` : null,
         '',
-        trim(data.message, 5000) || '(no message)',
+        message || '(no message)',
       ],
     })
 

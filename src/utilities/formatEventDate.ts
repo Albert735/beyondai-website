@@ -52,9 +52,10 @@ export const eventDateRange = (start: string | Date, end?: string | Date | null)
   if (!end) return `${startPart}, ${year}`
 
   const endYear = toDate(end).toLocaleDateString('en-US', withZone({ year: 'numeric' }))
+  const sameMonth = endYear === year && eventMonth(start) === eventMonth(end)
   const endPart = toDate(end).toLocaleDateString(
     'en-US',
-    withZone(endYear === year ? { day: 'numeric' } : { month: 'long', day: 'numeric' }),
+    withZone(sameMonth ? { day: 'numeric' } : { month: 'long', day: 'numeric' }),
   )
 
   return endYear === year

@@ -46,6 +46,7 @@ const eslintConfig = [
   {
     ignores: [
       '.next/',
+      '.playwright-mcp/',
       'src/payload-types.ts',
       'src/payload-generated-schema.ts',
       'src/migrations/',

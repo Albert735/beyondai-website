@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
-import React, { cache } from 'react'
+import React from 'react'
 import { Calendar, MapPin, Globe } from 'lucide-react'
 import RichText from '@/components/RichText'
 import { Media } from '@/components/Media'
@@ -14,6 +13,8 @@ import type { Event } from '@/payload-types'
 import { eventDate, eventDateShort, eventTime } from '@/utilities/formatEventDate'
 import { StructuredData, eventSchema } from '@/components/StructuredData'
 import { collectSlugs } from '@/utilities/staticParams'
+import { decodeSlug, queryBySlug } from '@/utilities/queryBySlug'
+import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   'ai-watch': 'AI Watch — Monthly Forum',
@@ -52,8 +53,10 @@ export async function generateStaticParams() {
 }
 
 export default async function EventPage({ params: paramsPromise }: Args) {
+  const { isEnabled: draft } = await draftMode()
   const { slug } = await paramsPromise
-  const event = await queryEventBySlug({ slug })
+  const decodedSlug = decodeSlug(slug)
+  const event = decodedSlug ? await queryBySlug('events', decodedSlug, 2) : null
 
   if (!event) {
     notFound()
@@ -84,6 +87,7 @@ export default async function EventPage({ params: paramsPromise }: Args) {
 
   return (
     <article>
+      {draft && <LivePreviewListener />}
       <StructuredData data={eventSchema(event)} />
 
       <section className="relative min-h-[var(--hero-h)] bg-dark flex items-end overflow-hidden">
@@ -286,7 +290,8 @@ export default async function EventPage({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug } = await paramsPromise
-  const event = await queryEventBySlug({ slug })
+  const decodedSlug = decodeSlug(slug)
+  const event = decodedSlug ? await queryBySlug('events', decodedSlug, 2) : null
 
   if (!event) return {}
 
@@ -302,22 +307,6 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     path: `/events/${slug}`,
   })
 }
-
-const queryEventBySlug = cache(async ({ slug }: { slug: string }) => {
-  const payload = await getPayload({ config: configPromise })
-
-  const result = await payload.find({
-    collection: 'events',
-    limit: 1,
-    pagination: false,
-    where: {
-      slug: { equals: slug },
-    },
-    depth: 2,
-  })
-
-  return (result.docs?.[0] as Event) || null
-})
 
 const PERSON_CLIP_PATH =
   'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)'

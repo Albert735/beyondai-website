@@ -17,7 +17,7 @@ import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { populateAuthors } from './hooks/populateAuthors'
-import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
+import { revalidateRoutedDoc } from '../../hooks/revalidate'
 
 import {
   MetaDescriptionField,
@@ -27,6 +27,11 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
+
+const postRevalidation = revalidateRoutedDoc({
+  toPath: (slug) => `/posts/${slug}`,
+  tags: ['posts', 'posts-sitemap'],
+})
 
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
@@ -249,9 +254,9 @@ export const Posts: CollectionConfig<'posts'> = {
     slugField(),
   ],
   hooks: {
-    afterChange: [revalidatePost],
+    afterChange: [postRevalidation.afterChange],
     afterRead: [populateAuthors],
-    afterDelete: [revalidateDelete],
+    afterDelete: [postRevalidation.afterDelete],
   },
   versions: {
     drafts: {

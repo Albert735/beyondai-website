@@ -1,14 +1,13 @@
 import type { Metadata } from 'next'
 
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import configPromise from '@payload-config'
-import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
+import { queryBySlug } from '@/utilities/queryBySlug'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 export const revalidate = 3600
@@ -16,7 +15,7 @@ export const revalidate = 3600
 export default async function HomePage() {
   const { isEnabled: draft } = await draftMode()
 
-  const page = await queryHomePage()
+  const page = await queryBySlug('pages', 'home')
 
   if (!page) {
     return <PayloadRedirects url="/" />
@@ -26,7 +25,6 @@ export default async function HomePage() {
 
   return (
     <article>
-      {' '}
       <PayloadRedirects disableNotFound url="/" />
       {draft && <LivePreviewListener />}
       <RenderHero {...hero} />
@@ -36,24 +34,6 @@ export default async function HomePage() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await queryHomePage()
+  const page = await queryBySlug('pages', 'home')
   return generateMeta({ doc: page, path: '/' })
 }
-
-const queryHomePage = cache(async (): Promise<RequiredDataFromCollectionSlug<'pages'> | null> => {
-  const { isEnabled: draft } = await draftMode()
-  const payload = await getPayload({ config: configPromise })
-
-  const result = await payload.find({
-    collection: 'pages',
-    draft,
-    limit: 1,
-    pagination: false,
-    overrideAccess: draft,
-    where: {
-      slug: { equals: 'home' },
-    },
-  })
-
-  return result.docs?.[0] || null
-})

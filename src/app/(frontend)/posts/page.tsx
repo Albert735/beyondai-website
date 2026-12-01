@@ -5,10 +5,10 @@ import { FeaturedArticleHero } from '@/components/FeaturedArticleHero'
 import { LoadMoreButton } from '@/components/LoadMoreButton'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
+import { queryBySlug } from '@/utilities/queryBySlug'
 import configPromise from '@payload-config'
-import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
-import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import { getPayload } from 'payload'
+import React from 'react'
 
 export const revalidate = 600
 
@@ -21,7 +21,7 @@ type Args = {
 export default async function Page({ searchParams: searchParamsPromise }: Args) {
   const { category } = await searchParamsPromise
   const payload = await getPayload({ config: configPromise })
-  const articlesPage = await queryArticlesPage()
+  const articlesPage = await queryBySlug('pages', 'posts')
 
   const categories = await payload.find({
     collection: 'categories',
@@ -146,27 +146,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await queryArticlesPage()
+  const page = await queryBySlug('pages', 'posts')
   if (page) return generateMeta({ doc: page, path: '/posts' })
   return { alternates: { canonical: '/posts' }, title: 'Articles' }
 }
-
-const queryArticlesPage = cache(
-  async (): Promise<RequiredDataFromCollectionSlug<'pages'> | null> => {
-    const { isEnabled: draft } = await draftMode()
-    const payload = await getPayload({ config: configPromise })
-
-    const result = await payload.find({
-      collection: 'pages',
-      draft,
-      limit: 1,
-      pagination: false,
-      overrideAccess: draft,
-      where: {
-        slug: { equals: 'posts' },
-      },
-    })
-
-    return result.docs?.[0] || null
-  },
-)
