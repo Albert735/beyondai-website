@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import localFont from 'next/font/local'
+import { Inter_Tight } from 'next/font/google'
 import React, { Suspense } from 'react'
 
 const clashGrotesk = localFont({
@@ -10,6 +11,12 @@ const clashGrotesk = localFont({
   weight: '200 700',
   fallback: ['system-ui', 'Arial', 'sans-serif'],
   adjustFontFallback: 'Arial',
+})
+
+const interTight = Inter_Tight({
+  subsets: ['latin'],
+  variable: '--font-inter-tight',
+  display: 'swap',
 })
 
 import { AdminBar } from '@/components/AdminBar'
@@ -44,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const faviconUrl = favicon?.url
 
   return (
-    <html className={clashGrotesk.variable} lang="en" data-scroll-behavior="smooth">
+    <html className={`${clashGrotesk.variable} ${interTight.variable}`} lang="en" data-scroll-behavior="smooth">
       <head>
         {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
         {faviconUrl ? (
