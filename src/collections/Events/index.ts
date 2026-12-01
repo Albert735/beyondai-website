@@ -13,7 +13,7 @@ import { slugField } from 'payload'
 import { revalidateEvent, revalidateDeleteEvent } from './hooks/revalidateEvent'
 import { syncEventStatus } from './hooks/syncEventStatus'
 
-import { validateHostedUrlField } from '@/fields/validateUrlField'
+import { LUMA_HOSTNAMES, validateHostedUrlField } from '@/fields/validateUrlField'
 
 import {
   MetaDescriptionField,
@@ -213,7 +213,7 @@ export const Events: CollectionConfig<'events'> = {
               name: 'lumaEventUrl',
               type: 'text',
               label: 'Luma Event URL',
-              validate: validateHostedUrlField(['lu.ma', 'www.lu.ma']),
+              validate: validateHostedUrlField(LUMA_HOSTNAMES),
               admin: {
                 description: 'Link to the Luma event page for registration',
               },
@@ -222,7 +222,7 @@ export const Events: CollectionConfig<'events'> = {
               name: 'lumaEmbedUrl',
               type: 'text',
               label: 'Luma Embed URL',
-              validate: validateHostedUrlField(['lu.ma', 'www.lu.ma']),
+              validate: validateHostedUrlField(LUMA_HOSTNAMES),
               admin: {
                 description: 'Optional: Luma embed URL for inline registration widget',
               },

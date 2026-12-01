@@ -2,8 +2,9 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 
 import { isSafeHref } from '@/utilities/resolveLinkHref'
+import { LUMA_HOSTNAMES } from '@/fields/validateUrlField'
 
-const LUMA_HOSTS = new Set(['lu.ma', 'www.lu.ma'])
+const LUMA_HOSTS = new Set(LUMA_HOSTNAMES)
 
 const isLumaUrl = (value: string): boolean => {
   try {

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { getThemeStyle } from '@/utilities/getThemeStyle'
 import { isSafeHref, resolveLinkHref } from '@/utilities/resolveLinkHref'
-import { validateUrlField, validateHostedUrlField } from '@/fields/validateUrlField'
+import { LUMA_HOSTNAMES, validateUrlField, validateHostedUrlField } from '@/fields/validateUrlField'
 import type { SiteSetting } from '@/payload-types'
 
 const settingsWith = (colors: Record<string, string>) =>
@@ -88,6 +88,7 @@ describe('URL field validators', () => {
     const validate = validateHostedUrlField(['lu.ma', 'www.lu.ma'])
 
     expect(validate('https://lu.ma/abc123', opts)).toBe(true)
+    expect(validateHostedUrlField(LUMA_HOSTNAMES)('https://luma.com/zd5btlea', opts)).toBe(true)
     expect(validate('https://evil.example/abc', opts)).toEqual(expect.any(String))
     expect(validate('http://lu.ma/abc', opts)).toEqual(expect.any(String))
   })
