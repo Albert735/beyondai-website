@@ -1,7 +1,5 @@
 import type { Field, GroupField } from 'payload'
 
-import deepMerge from '@/utilities/deepMerge'
-
 import { validateUrlField } from './validateUrlField'
 
 export type LinkAppearances = 'default' | 'outline'
@@ -138,5 +136,9 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
     })
   }
 
-  return deepMerge(linkResult, overrides)
+  return {
+    ...linkResult,
+    ...overrides,
+    admin: { ...linkResult.admin, ...overrides.admin },
+  } as Field
 }

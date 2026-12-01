@@ -13,7 +13,8 @@ import type { Post } from '@/payload-types'
 import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
-import { ArticleClientComponents } from './page.client'
+import { ReadingProgressBar } from '@/components/ReadingProgressBar'
+import { ShareBar } from '@/components/ShareBar'
 import { AuthorBio } from '@/components/AuthorBio'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { StructuredData, articleSchema } from '@/components/StructuredData'
@@ -50,7 +51,8 @@ export default async function Post({ params: paramsPromise }: Args) {
             .filter((n): n is string => Boolean(n)),
         )}
       />
-      <ArticleClientComponents title={post.title} url={getServerSideURL() + url} />
+      <ReadingProgressBar />
+      <ShareBar title={post.title} url={getServerSideURL() + url} />
 
       <PayloadRedirects disableNotFound url={url} />
 

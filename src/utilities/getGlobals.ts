@@ -4,7 +4,7 @@ import configPromise from '@payload-config'
 import { type DataFromGlobalSlug, getPayload } from 'payload'
 import { unstable_cache } from 'next/cache'
 
-import { CACHE_TTL_SECONDS } from '@/blocks/_data/cache'
+import { CACHE_TTL_SECONDS } from '@/blocks/_data/cached-queries'
 
 type Global = keyof Config['globals']
 
