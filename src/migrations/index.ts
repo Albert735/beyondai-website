@@ -12,6 +12,7 @@ import * as migration_20260723_194627_hero_slide_heading_accent from './20260723
 import * as migration_20260917_205000_add_people_collection from './20260917_205000_add_people_collection';
 import * as migration_20260917_212436_add_user_roles from './20260917_212436_add_user_roles';
 import * as migration_20260918_103036_remove_form_builder_and_template_heroes from './20260918_103036_remove_form_builder_and_template_heroes';
+import * as migration_20261201_151018_payload_3_94_upgrade from './20261201_151018_payload_3_94_upgrade';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20260918_103036_remove_form_builder_and_template_heroes.up,
     down: migration_20260918_103036_remove_form_builder_and_template_heroes.down,
-    name: '20260918_103036_remove_form_builder_and_template_heroes'
+    name: '20260918_103036_remove_form_builder_and_template_heroes',
+  },
+  {
+    up: migration_20261201_151018_payload_3_94_upgrade.up,
+    down: migration_20261201_151018_payload_3_94_upgrade.down,
+    name: '20261201_151018_payload_3_94_upgrade'
   },
 ];
