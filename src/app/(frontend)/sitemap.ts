@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { getServerSideURL } from '@/utilities/getURL'
-import { CACHE_TTL_SECONDS } from '@/blocks/_data/cache'
+import { CACHE_TTL_SECONDS } from '@/blocks/_data/cached-queries'
 
 const STATIC_ROUTES = ['/search', '/posts', '/gallery', '/sponsors']
 

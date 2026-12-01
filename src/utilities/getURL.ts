@@ -1,5 +1,3 @@
-import canUseDOM from './canUseDOM'
-
 const normaliseOrigin = (value: string) => {
   const trimmed = value.trim().replace(/\/+$/, '')
 
@@ -13,7 +11,7 @@ export const getServerSideURL = () => {
 }
 
 export const getClientSideURL = () => {
-  if (canUseDOM) {
+  if (typeof window !== 'undefined') {
     const protocol = window.location.protocol
     const domain = window.location.hostname
     const port = window.location.port

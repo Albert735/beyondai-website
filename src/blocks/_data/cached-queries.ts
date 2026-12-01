@@ -6,7 +6,8 @@ import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 import type { Event, GalleryImage, Post, Sponsor } from '@/payload-types'
-import { CACHE_TTL_SECONDS } from './cache'
+
+export const CACHE_TTL_SECONDS = 3600
 
 const findCached = <T>(
   key: string[],

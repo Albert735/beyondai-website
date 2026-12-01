@@ -1,10 +1,12 @@
 import type React from 'react'
 import type { Page, Post } from '@/payload-types'
 
-import { getCachedDocument } from '@/utilities/getDocument'
 import { getCachedRedirects } from '@/utilities/getRedirects'
 import { normalizeRedirectPath } from '@/utilities/normalizeRedirectPath'
 import { notFound, redirect } from 'next/navigation'
+import { unstable_cache } from 'next/cache'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
 
 interface Props {
   disableNotFound?: boolean
@@ -30,7 +32,19 @@ export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }
       const collection = redirectItem.to?.reference?.relationTo
       const id = redirectItem.to?.reference?.value
 
-      const document = (await getCachedDocument(collection, id)()) as Page | Post
+      const document = (await unstable_cache(
+        async () => {
+          const payload = await getPayload({ config: configPromise })
+          const { docs } = await payload.find({
+            collection,
+            depth: 0,
+            where: { slug: { equals: id } },
+          })
+          return docs[0]
+        },
+        [collection, id],
+        { tags: [`${collection}_${id}`] },
+      )()) as Page | Post
       redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
         document?.slug
       }`
