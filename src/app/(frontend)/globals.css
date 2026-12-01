@@ -86,7 +86,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: var(--font-clash-grotesk);
+  --font-sans: var(--font-inter-tight);
+  --font-heading: var(--font-clash-grotesk);
   --font-mono: var(--font-clash-grotesk);
   --radius-sm: max(0px, calc(var(--radius) - 4px));
   --radius-md: max(0px, calc(var(--radius) - 2px));
@@ -100,6 +101,14 @@
   }
   html {
     font-size: 16px;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
   }
   body {
     @apply bg-background text-foreground min-h-screen flex flex-col;
