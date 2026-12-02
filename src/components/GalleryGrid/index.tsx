@@ -1,9 +1,8 @@
 'use client'
 
-import React, { useMemo, useState, useCallback } from 'react'
+import React, { useMemo, useState, useCallback, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import { cn } from '@/utilities/ui'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
@@ -29,6 +28,7 @@ function toPhoto(img: GalleryImage) {
     height: media.height ?? 600,
     alt: media.alt || img.caption || '',
     key: String(img.id),
+    caption: img.caption || '',
     loader: buildMediaLoader(media),
   }
 }
@@ -41,7 +41,8 @@ function toSlide(img: GalleryImage) {
     width: media.width ?? 800,
     height: media.height ?? 600,
     alt: media.alt || img.caption || '',
-    description: img.caption || undefined,
+    caption: img.caption || undefined,
+    loader: buildMediaLoader(media),
   }
 }
 
@@ -52,13 +53,19 @@ export const GalleryGrid: React.FC<GalleryGridProps> = ({ images, events }) => {
 
   const [lightboxIndex, setLightboxIndex] = useState(-1)
   const [lightboxReady, setLightboxReady] = useState(false)
+  const triggerRef = useRef<HTMLElement | null>(null)
+
+  const closeLightbox = useCallback(() => {
+    setLightboxIndex(-1)
+    triggerRef.current?.focus()
+  }, [])
 
   const handleFilterClick = useCallback(
     (slug: string) => {
       if (slug === '') {
         router.push('/gallery', { scroll: false })
       } else {
-        router.push(`/gallery?event=${slug}`, { scroll: false })
+        router.push(`/gallery?event=${encodeURIComponent(slug)}`, { scroll: false })
       }
     },
     [router],
@@ -90,34 +97,31 @@ export const GalleryGrid: React.FC<GalleryGridProps> = ({ images, events }) => {
 
   return (
     <>
-      <div className="sticky top-16 md:top-20 z-40 bg-background/80 backdrop-blur-sm border-b border-border">
+      <div className="border-y border-border bg-background">
         <div className="container">
-          <div className="flex gap-2 overflow-x-auto py-3 scrollbar-hide">
+          <div
+            role="group"
+            aria-label="Filter photos by event"
+            className="scrollbar-hide flex gap-2 overflow-x-auto py-3"
+          >
             {allTabs.map((tab) => {
               const isActive = tab.slug === activeEvent
 
               return (
                 <button
                   key={tab.slug}
+                  type="button"
+                  aria-pressed={isActive}
                   onClick={() => handleFilterClick(tab.slug)}
                   className={cn(
-                    'relative px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors rounded-full',
+                    'inline-flex min-h-11 items-center whitespace-nowrap border px-4 text-sm font-medium transition-colors',
                     isActive
-                      ? 'text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground',
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground',
                   )}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeGalleryEvent"
-                      className="absolute inset-0 bg-primary rounded-full"
-                      transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {tab.title}
-                    <span className="ml-1.5 text-xs opacity-70">({tab.count})</span>
-                  </span>
+                  {tab.title}
+                  <span className="ml-1.5 text-xs tabular-nums">({tab.count})</span>
                 </button>
               )
             })}
@@ -125,55 +129,55 @@ export const GalleryGrid: React.FC<GalleryGridProps> = ({ images, events }) => {
         </div>
       </div>
 
-      <section className="container py-12">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeEvent}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-          >
-            {filteredImages.length > 0 ? (
-              <div className="columns-1 gap-3 sm:columns-2 md:columns-3 lg:columns-4 [&>*]:mb-3">
-                {photos.map((photo, index) => (
+      <section className="container py-12 md:py-16">
+        {photos.length > 0 ? (
+          <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+            {photos.map((photo, index) => {
+              const name = photo.alt || `Open photo ${index + 1}`
+              return (
+                <li key={photo.key} className="mb-4 break-inside-avoid">
                   <button
-                    key={photo.key}
                     type="button"
-                    aria-label={photo.alt || `Open photo ${index + 1}`}
-                    onClick={() => {
+                    aria-label={name}
+                    onClick={(e) => {
+                      triggerRef.current = e.currentTarget
                       setLightboxReady(true)
                       setLightboxIndex(index)
                     }}
-                    className="relative block w-full break-inside-avoid overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="group relative block w-full overflow-hidden bg-muted text-left"
                     style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
                   >
                     <Image
                       fill
                       src={photo.src}
                       loader={photo.loader}
-                      alt={photo.alt}
-                      sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 292px"
-                      className="object-cover"
+                      alt=""
+                      sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:motion-safe:scale-[1.03]"
                     />
+                    {photo.caption && (
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-12 text-sm text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        {photo.caption}
+                      </span>
+                    )}
                   </button>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-20">
-                <p className="text-muted-foreground">No photos found for this event.</p>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <div className="py-20 text-center">
+            <p className="text-muted-foreground">No photos found for this event.</p>
+          </div>
+        )}
       </section>
 
       {lightboxReady && (
         <GalleryLightbox
-          open={lightboxIndex >= 0}
           index={lightboxIndex}
-          close={() => setLightboxIndex(-1)}
           slides={slides}
+          close={closeLightbox}
+          onIndexChange={setLightboxIndex}
         />
       )}
     </>

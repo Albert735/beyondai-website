@@ -1,94 +1,64 @@
 import React from 'react'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 
 import type { Event, Media, Page } from '@/payload-types'
-import { CountdownTimer } from '@/components/CountdownTimer'
+import { getNextEvent } from '@/blocks/_data/cached-queries'
+import { eventDateRange, eventTime } from '@/utilities/formatEventDate'
+import { eventVenue } from '@/utilities/eventMeta'
 
-import { HeroCarouselClient, type CarouselSlide } from './Carousel.client'
-import { eventDateRange } from '@/utilities/formatEventDate'
+import { HeroCarouselClient, type CarouselSlide, type HeroMeta } from './Carousel.client'
 
 type HeroProps = NonNullable<Page['hero']>
 
+type CmsCta = {
+  label: string
+  href?: string | null
+  variant?: 'primary' | 'outline' | null
+  useEventLumaUrl?: boolean | null
+}
+
+export const resolveHeroCtas = (ctas: CmsCta[] | null | undefined, nextEvent: Event | null) =>
+  (ctas ?? []).map((cta) => ({
+    label: cta.label,
+    href: cta.useEventLumaUrl && nextEvent?.lumaEventUrl ? nextEvent.lumaEventUrl : cta.href || '#',
+    variant: (cta.variant ?? 'primary') as 'primary' | 'outline',
+  }))
+
+export const heroMetaFor = (event: Event | null): HeroMeta | null => {
+  if (!event) return null
+  return {
+    label: 'Next event',
+    title: event.title,
+    href: `/events/${event.slug}`,
+    date: `${eventDateRange(event.date, event.endDate)} · ${eventTime(event.date)}`,
+    venue: eventVenue(event),
+  }
+}
+
+export const loadNextEvent = async (bind?: boolean | null): Promise<Event | null> => {
+  if (!bind) return null
+  try {
+    return await getNextEvent()
+  } catch {
+    return null
+  }
+}
+
 export const HeroCarousel: React.FC<HeroProps> = async (props) => {
   const { slides, bindNextEvent } = props
+  const nextEvent = await loadNextEvent(bindNextEvent)
 
-  let nextEvent: Event | null = null
-  if (bindNextEvent) {
-    try {
-      const payload = await getPayload({ config: configPromise })
-      const result = await payload.find({
-        collection: 'events',
-        where: {
-          eventStatus: { equals: 'upcoming' },
-          _status: { equals: 'published' },
-        },
-        sort: 'date',
-        limit: 1,
-        depth: 1,
-      })
-      nextEvent = (result.docs[0] as Event) ?? null
-    } catch {
-      nextEvent = null
-    }
-  }
-
-  const resolvedSlides: CarouselSlide[] = (slides ?? []).map((slide) => {
-    const media = slide.media && typeof slide.media !== 'number' ? (slide.media as Media) : null
-
-    const ctas = (slide.ctas ?? []).map((cta) => {
-      const resolvedHref =
-        cta.useEventLumaUrl && nextEvent?.lumaEventUrl ? nextEvent.lumaEventUrl : cta.href || '#'
-      return {
-        label: cta.label,
-        href: resolvedHref,
-        variant: (cta.variant ?? 'primary') as 'primary' | 'outline',
-        isExternal: /^https?:\/\//i.test(resolvedHref),
-      }
-    })
-
-    return {
-      eyebrow: slide.eyebrow ?? null,
-      title: slide.title,
-      headingAccent: slide.headingAccent ?? null,
-      subtitle: slide.subtitle ?? null,
-      media,
-      ctas,
-    }
-  })
+  const resolvedSlides: CarouselSlide[] = (slides ?? []).map((slide) => ({
+    eyebrow: slide.eyebrow ?? null,
+    title: slide.title,
+    headingAccent: slide.headingAccent ?? null,
+    subtitle: slide.subtitle ?? null,
+    media: slide.media && typeof slide.media !== 'number' ? (slide.media as Media) : null,
+    ctas: resolveHeroCtas(slide.ctas, nextEvent),
+  }))
 
   if (resolvedSlides.length === 0) return null
 
   return (
-    <>
-      <HeroCarouselClient slides={resolvedSlides} />
-
-      {nextEvent && (
-        <section className="bg-dark border-t border-primary-deep/20">
-          <div className="container py-8 md:py-10">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div>
-                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-                  Next event
-                </p>
-                <p className="text-foreground text-lg font-medium">
-                  {eventDateRange(nextEvent.date, nextEvent.endDate)}
-                  {nextEvent.location && (
-                    <span className="text-muted-foreground"> · {nextEvent.location}</span>
-                  )}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
-                  Starts in
-                </p>
-                <CountdownTimer targetDate={nextEvent.date} />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-    </>
+    <HeroCarouselClient slides={resolvedSlides} meta={heroMetaFor(nextEvent)} />
   )
 }

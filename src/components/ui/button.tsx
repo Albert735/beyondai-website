@@ -4,26 +4,28 @@ import { type VariantProps, cva } from 'class-variance-authority'
 import * as React from 'react'
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-none text-sm font-medium transition-[color,box-shadow] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 ring-ring/10 outline-ring/50 focus-visible:ring-4 focus-visible:outline-1 aria-invalid:focus-visible:ring-0",
+  "group/button relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-none font-medium tracking-[-0.005em] transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-200 hover:[&_svg.icon-arrow-right]:translate-x-0.5 hover:[&_svg.icon-arrow-up-right]:-translate-y-0.5 hover:[&_svg.icon-arrow-up-right]:translate-x-0.5",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90',
-        destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+        ink: 'bg-foreground text-background hover:bg-foreground/85',
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline:
-          'border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground',
-        secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary-deep underline-offset-4 hover:underline',
+          'border border-foreground/20 bg-transparent text-foreground hover:border-foreground/50 hover:bg-foreground/[0.03]',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/70',
+        ghost: 'text-foreground hover:bg-foreground/[0.06]',
+        link: 'h-auto px-0 text-foreground underline decoration-foreground/30 decoration-1 underline-offset-[0.3em] hover:decoration-foreground',
       },
       size: {
         clear: '',
-        default: 'h-10 px-4 py-2 has-[>svg]:px-3',
-        sm: 'h-9 rounded-none px-3 has-[>svg]:px-2.5',
-        lg: 'h-11 rounded-none px-8 has-[>svg]:px-4',
-        icon: 'size-10',
+        sm: 'h-10 px-4 text-sm',
+        default: 'h-11 px-5 text-[0.9375rem]',
+        lg: 'h-12 px-6 text-[0.9375rem]',
+        icon: 'size-11',
       },
     },
+    compoundVariants: [{ variant: 'link', className: 'h-auto px-0' }],
     defaultVariants: {
       variant: 'default',
       size: 'default',

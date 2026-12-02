@@ -1,66 +1,66 @@
-import { formatDateTime } from 'src/utilities/formatDateTime'
 import React from 'react'
 
 import type { Post } from '@/payload-types'
 
 import { Media } from '@/components/Media'
+import { formatArticleDate } from '@/components/ArticleCard'
 import { formatAuthors } from '@/utilities/formatAuthors'
-import { getCategoryColor } from '@/utilities/getCategoryColor'
 import { getReadingTime } from '@/utilities/getReadingTime'
-import { cn } from '@/utilities/ui'
 
 export const PostHero: React.FC<{
   post: Post
 }> = ({ post }) => {
-  const { categories, heroImage, populatedAuthors, publishedAt, title, content } = post
+  const { categories, heroImage, populatedAuthors, publishedAt, title, content, meta } = post
 
   const hasAuthors =
     populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors) !== ''
 
   const readingTime = getReadingTime(content as Record<string, unknown> | null)
+  const description = meta?.description
 
-  const firstCategory =
-    categories && Array.isArray(categories)
-      ? (categories.find((c) => typeof c === 'object') as
-          | { title: string; slug?: string }
-          | undefined)
-      : undefined
+  const firstCategory = Array.isArray(categories)
+    ? categories.find((c) => typeof c === 'object')
+    : undefined
 
   return (
-    <div className="relative -mt-[10.4rem] flex items-end min-h-[var(--hero-h)] overflow-hidden">
-      <div className="container z-10 relative text-white pb-10 md:pb-14">
-        <div className="max-w-3xl">
-          {firstCategory && (
-            <span
-              className={cn(
-                'inline-block px-3 py-1 text-xs font-medium text-white mb-4',
-                getCategoryColor(firstCategory.slug || ''),
-              )}
-            >
-              {firstCategory.title}
-            </span>
+    <header className="tone-default">
+      <div className="container pt-12 pb-10 md:pt-20 md:pb-14">
+        {firstCategory && typeof firstCategory === 'object' && (
+          <p className="eyebrow mb-6">{firstCategory.title}</p>
+        )}
+        <h1 className="text-hero max-w-[20ch] break-words text-foreground">{title}</h1>
+        {description && (
+          <p className="mt-6 max-w-2xl text-lead text-muted-foreground">{description}</p>
+        )}
+        <div className="mt-8 flex flex-col gap-1 border-t border-border pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+          {hasAuthors && (
+            <span className="font-medium text-foreground">{formatAuthors(populatedAuthors)}</span>
           )}
-
-          <h1
-            className="text-hero font-bold tracking-tight mb-6"
-          >
-            {title}
-          </h1>
-
-          <div className="flex flex-col md:flex-row gap-4 md:gap-6 text-white/80">
-            {hasAuthors && <span>{formatAuthors(populatedAuthors)}</span>}
-            {publishedAt && <time dateTime={publishedAt}>{formatDateTime(publishedAt)}</time>}
-            <span>{readingTime} min read</span>
-          </div>
+          <p className="dateline text-muted-foreground">
+            {publishedAt && (
+              <>
+                <time dateTime={publishedAt}>{formatArticleDate(publishedAt)}</time>
+                {' · '}
+              </>
+            )}
+            {readingTime} min read
+          </p>
         </div>
       </div>
 
-      <div className="absolute inset-0 select-none">
-        {heroImage && typeof heroImage !== 'string' && (
-          <Media fill priority imgClassName="object-cover" resource={heroImage} />
-        )}
-        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/50 to-transparent" />
-      </div>
-    </div>
+      {heroImage && typeof heroImage === 'object' && (
+        <div className="container">
+          <div className="media-frame aspect-[16/9]">
+            <Media
+              resource={heroImage}
+              fill
+              priority
+              imgClassName="object-cover"
+              size="(min-width: 1376px) 1296px, 100vw"
+            />
+          </div>
+        </div>
+      )}
+    </header>
   )
 }

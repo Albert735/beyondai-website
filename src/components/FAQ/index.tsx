@@ -1,38 +1,41 @@
-'use client'
+import React, { useId } from 'react'
+import { ChevronDown } from '@/components/Icon'
 
-import React, { useState } from 'react'
+import { cn } from '@/utilities/ui'
 
 type FAQItem = {
   question: string
-  answer: string
+  answer: React.ReactNode
 }
 
 export const FAQ: React.FC<{
   items: FAQItem[]
   className?: string
 }> = ({ items, className }) => {
-  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const group = useId()
 
   if (!items.length) return null
 
   return (
-    <div className={`divide-y divide-border ${className || ''}`}>
+    <div className={cn('border-t border-border', className)}>
       {items.map((item, index) => (
-        <div key={index}>
-          <button
-            className="w-full py-4 text-left flex justify-between items-center gap-4"
-            onClick={() => setOpenIndex(openIndex === index ? null : index)}
-            aria-expanded={openIndex === index}
-          >
-            <span className="font-medium">{item.question}</span>
-            <span className="text-muted-foreground shrink-0">
-              {openIndex === index ? '−' : '+'}
-            </span>
-          </button>
-          {openIndex === index && (
-            <div className="pb-4 text-muted-foreground">{item.answer}</div>
-          )}
-        </div>
+        <details
+          key={index}
+          name={group}
+          open={index === 0}
+          className="group border-b border-border"
+        >
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium text-foreground marker:content-none hover:text-foreground/70 motion-safe:transition-colors [&::-webkit-details-marker]:hidden">
+            <span>{item.question}</span>
+            <ChevronDown
+              className="size-5 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <div className="max-w-[64ch] pr-10 pb-6 leading-relaxed text-muted-foreground">
+            {item.answer}
+          </div>
+        </details>
       ))}
     </div>
   )

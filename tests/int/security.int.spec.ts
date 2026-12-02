@@ -9,25 +9,9 @@ const settingsWith = (colors: Record<string, string>) =>
   ({ theme: { colors } }) as unknown as SiteSetting
 
 describe('getThemeStyle', () => {
-  it('emits valid colour values', () => {
-    expect(getThemeStyle(settingsWith({ primary: '#ff0000' }))).toBe(':root { --primary: #ff0000; }')
-    expect(getThemeStyle(settingsWith({ primaryDeep: 'oklch(52% 0.15 78deg)' }))).toContain(
-      '--primary-deep: oklch(52% 0.15 78deg);',
-    )
-  })
-
-  it('drops a value that would break out of the style element', () => {
-    const css = getThemeStyle(settingsWith({ primary: 'red; } </style><script>alert(1)</script>' }))
-
-    expect(css).not.toContain('<script>')
-    expect(css).not.toContain('</style>')
-    expect(css).toBe('')
-  })
-
-  it('drops values containing CSS control characters', () => {
-    for (const bad of ['red; background: url(evil)', 'red } body {', '@import url(evil)']) {
-      expect(getThemeStyle(settingsWith({ primary: bad }))).toBe('')
-    }
+  it('ignores colour overrides so the design tokens stay authoritative', () => {
+    expect(getThemeStyle(settingsWith({ primary: '#ff0000' }))).toBe('')
+    expect(getThemeStyle(settingsWith({ primary: 'red; } </style><script>alert(1)</script>' }))).toBe('')
   })
 
   it('coerces layout numbers and ignores non-numeric input', () => {

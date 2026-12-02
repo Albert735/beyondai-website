@@ -7,8 +7,8 @@ import { Search } from '@/search/Component'
 import { ArticleCard } from '@/components/ArticleCard'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import type { ArticleCardPost } from '@/components/ArticleCard'
-import Link from 'next/link'
-import { SearchX } from 'lucide-react'
+import { ButtonLink } from '@/components/ButtonLink'
+import { SearchX } from '@/components/Icon'
 
 type Args = {
   searchParams: Promise<{
@@ -62,47 +62,56 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   })
 
   return (
-    <div className="pt-24 pb-24 bg-white text-black">
-      <div className="container mb-16">
-        <h1
-          className="text-section font-bold uppercase tracking-tight leading-[1.1] text-center mb-8 lg:mb-12"
-        >
-          Search
-        </h1>
+    <div className="pb-16 md:pb-24">
+      <header className="container pt-14 pb-10 md:pt-20 md:pb-12 lg:pt-24">
+        <p className="eyebrow mb-6">Search</p>
+        <h1 className="text-hero mb-8 text-foreground md:mb-10">Find an article</h1>
         <Search />
-      </div>
+      </header>
 
-      <div className="container">
+      <div className="container border-t border-border pt-10 md:pt-12">
         {query && posts.totalDocs > 0 && (
-          <p className="text-gray-500 mb-8">
+          <h2 aria-live="polite" className="dateline mb-8 text-muted-foreground">
             {posts.totalDocs} result{posts.totalDocs !== 1 ? 's' : ''} for &ldquo;{query}&rdquo;
-          </p>
+          </h2>
         )}
 
         {posts.totalDocs > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
             {posts.docs.map((result, index) => {
               if (typeof result === 'object' && result !== null) {
-                return <ArticleCard key={index} post={result as unknown as ArticleCardPost} />
+                return (
+                  <li key={index} className="min-w-0">
+                    <ArticleCard post={result as unknown as ArticleCardPost} />
+                  </li>
+                )
               }
               return null
             })}
-          </div>
+          </ul>
         ) : query ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <SearchX className="w-16 h-16 text-gray-300 mb-6" />
-            <h2 className="text-xl font-bold mb-2 text-black">No articles found</h2>
-            <p className="text-gray-500 mb-6 max-w-md">
-              Try a different search term or browse all articles
+          <div className="max-w-xl py-8" aria-live="polite">
+            <SearchX aria-hidden="true" className="mb-6 size-10 text-muted-foreground" />
+            <h2 className="text-title mb-3">No articles found for &ldquo;{query}&rdquo;</h2>
+            <p className="mb-6 text-muted-foreground">
+              Check the spelling, try fewer or more general words, or browse everything we have
+              published.
             </p>
-            <Link
-              href="/posts"
-              className="inline-flex items-center px-6 py-2.5 bg-primary text-primary-foreground font-medium hover:opacity-90 transition-opacity"
-            >
-              Browse All Articles
-            </Link>
+            <ButtonLink href="/posts" variant="outline" arrow>
+              Browse all articles
+            </ButtonLink>
           </div>
-        ) : null}
+        ) : (
+          <div className="max-w-xl py-8">
+            <h2 className="text-title mb-3">Start typing to search</h2>
+            <p className="mb-6 text-muted-foreground">
+              Search by title, topic or keyword across all published articles.
+            </p>
+            <ButtonLink href="/posts" variant="outline" arrow>
+              Browse all articles
+            </ButtonLink>
+          </div>
+        )}
       </div>
     </div>
   )

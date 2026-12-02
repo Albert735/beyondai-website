@@ -1,52 +1,29 @@
 import Link from 'next/link'
 import React from 'react'
-import { Search as SearchIcon } from 'lucide-react'
+import { ArrowRight, Search as SearchIcon } from '@/components/Icon'
 
 import { Button } from '@/components/ui/button'
 import { Reveal } from '@/components/Reveal'
-import { SectionHeader } from '@/components/SectionHeader'
+import { Section } from '@/components/Section'
+import { Eyebrow } from '@/components/SectionHeader'
 
 const DESTINATIONS: { href: string; label: string; description: string }[] = [
-  {
-    href: '/about',
-    label: 'About Beyond AI',
-    description: 'What the initiative is, why it exists, and what it aims to achieve.',
-  },
-  {
-    href: '/nyansa-futures',
-    label: 'Nyansa Futures',
-    description: 'The flagship conference on AI governance in Africa.',
-  },
-  {
-    href: '/events',
-    label: 'Events',
-    description: 'Upcoming and past convenings, panels, and workshops.',
-  },
-  {
-    href: '/posts',
-    label: 'Articles',
-    description: 'Commentary and research on AI policy and digital sovereignty.',
-  },
-]
-
-const WAYS_IN: { href: string; label: string }[] = [
-  { href: '/volunteer', label: 'Volunteer' },
-  { href: '/become-a-sponsor', label: 'Sponsor or partner' },
-  { href: '/gallery', label: 'Gallery' },
-  { href: '/contact', label: 'Contact us' },
+  { href: '/events', label: 'Events', description: 'Upcoming and past convenings, panels, and workshops.' },
+  { href: '/posts', label: 'Articles', description: 'Commentary and research on AI policy and digital sovereignty.' },
+  { href: '/nyansa-futures', label: 'Nyansa Futures', description: 'The flagship conference on AI governance in Africa.' },
+  { href: '/contact', label: 'Contact', description: 'Questions, press, and partnership enquiries.' },
 ]
 
 export default function NotFound() {
   return (
-    <div className="container py-20 md:py-28">
-      <Reveal className="max-w-3xl">
-        <SectionHeader
-          as="h1"
-          eyebrow="[404]"
-          heading="We Couldn't Find"
-          headingAccent="That Page"
-          subheading="The link may be out of date. Beyond AI moved to a new website in 2026, so older addresses — and pages left over from the previous site's template — no longer exist. Try a search, or pick up from one of the main sections below."
-        />
+    <Section>
+      <Reveal>
+        <Eyebrow className="mb-6">404</Eyebrow>
+        <h1 className="text-hero max-w-[16ch] text-balance">Page not found</h1>
+        <p className="mt-6 max-w-[56ch] text-lead text-muted-foreground">
+          The link may be out of date. Beyond AI moved to a new website in 2026, so older addresses
+          no longer exist. Search the site, or pick up from one of the sections below.
+        </p>
       </Reveal>
 
       <Reveal delay={80} className="mt-10 max-w-xl">
@@ -64,8 +41,8 @@ export default function NotFound() {
                 id="notfound-search"
                 name="q"
                 type="search"
-                placeholder="Search articles and events…"
-                className="h-12 w-full border border-input bg-background pl-12 pr-4 text-base transition-colors placeholder:text-muted-foreground focus-visible:border-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-deep"
+                placeholder="Search articles and events"
+                className="h-12 w-full border border-input bg-background pl-12 pr-4 text-base transition-colors placeholder:text-muted-foreground"
               />
             </div>
             <Button type="submit" size="lg" className="h-12 shrink-0">
@@ -75,51 +52,30 @@ export default function NotFound() {
         </form>
       </Reveal>
 
-      <Reveal delay={160} className="mt-14">
-        <h2 className="mb-6 font-mono text-sm uppercase tracking-widest text-primary-deep">
-          [Main sections]
-        </h2>
-        <ul className="grid gap-px border border-border bg-border sm:grid-cols-2">
+      <Reveal delay={160} className="mt-16 max-w-3xl">
+        <h2 className="text-title mb-4">Popular destinations</h2>
+        <ul className="border-b border-border">
           {DESTINATIONS.map((item) => (
-            <li key={item.href} className="bg-background">
+            <li key={item.href} className="border-t border-border">
               <Link
                 href={item.href}
-                className="group flex h-full flex-col gap-2 p-6 transition-colors hover:bg-accent"
+                className="group flex min-h-11 items-center justify-between gap-6 py-5 transition-colors hover:bg-muted md:px-3"
               >
-                <span className="font-bold uppercase tracking-tight transition-colors group-hover:text-primary-deep">
-                  {item.label}
+                <span>
+                  <span className="block font-heading text-lg font-semibold">{item.label}</span>
+                  <span className="mt-1 block text-[0.9375rem] text-muted-foreground">
+                    {item.description}
+                  </span>
                 </span>
-                <span className="text-sm leading-relaxed text-muted-foreground">
-                  {item.description}
-                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
+                />
               </Link>
             </li>
           ))}
         </ul>
       </Reveal>
-
-      <Reveal delay={240} className="mt-12">
-        <h2 className="mb-4 font-mono text-sm uppercase tracking-widest text-primary-deep">
-          [Get involved]
-        </h2>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {WAYS_IN.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm underline underline-offset-4 transition-colors hover:text-primary-deep"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </Reveal>
-
-      <Reveal delay={320} className="mt-14">
-        <Button asChild variant="outline" size="lg">
-          <Link href="/">Back to homepage</Link>
-        </Button>
-      </Reveal>
-    </div>
+    </Section>
   )
 }

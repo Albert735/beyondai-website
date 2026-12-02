@@ -40,17 +40,19 @@ export const ArchiveBlock: React.FC<
   }
 
   return (
-    <div className="my-16" id={`block-${id}`}>
+    <div className="section-y-sm" id={`block-${id}`}>
       {introContent && (
-        <div className="container mb-16">
-          <RichText className="ms-0 max-w-[48rem]" data={introContent} enableGutter={false} />
+        <div className="container mb-12">
+          <RichText className="ms-0 max-w-[68ch]" data={introContent} enableGutter={false} />
         </div>
       )}
-      <div className="container grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="container grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
         {posts.map((post) => (
-          <ArticleCard key={post.id} post={post} />
+          <li key={post.id} className="min-w-0">
+            <ArticleCard post={post} />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

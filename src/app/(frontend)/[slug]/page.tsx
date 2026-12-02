@@ -2,15 +2,15 @@ import type { Metadata } from 'next'
 
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { draftMode } from 'next/headers'
+import { notFound, permanentRedirect } from 'next/navigation'
 import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
-import { decodeSlug, queryBySlug } from '@/utilities/queryBySlug'
-import { notFound, permanentRedirect } from 'next/navigation'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { collectSlugs } from '@/utilities/staticParams'
+import { decodeSlug, queryBySlug } from '@/utilities/queryBySlug'
 
 export const revalidate = 3600
 
@@ -42,8 +42,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   const { hero, layout } = page
 
   return (
-    <article className="pb-24">
-      {' '}
+    <article>
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
       <RenderHero {...hero} />

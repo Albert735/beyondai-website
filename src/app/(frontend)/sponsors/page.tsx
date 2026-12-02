@@ -1,114 +1,165 @@
 import type { Metadata } from 'next'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import React from 'react'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { SponsorGrid } from '@/components/SponsorGrid'
+import { PageHero } from '@/heros/PageHero'
+import { Section, type SectionTone } from '@/components/Section'
+import { SectionHeader } from '@/components/SectionHeader'
+import { ButtonLink } from '@/components/ButtonLink'
+import { Reveal } from '@/components/Reveal'
+import { Media } from '@/components/Media'
+import { ArrowUpRight } from '@/components/Icon'
+import { PhotoCta } from '@/components/PhotoCta'
+import { getFeaturedSponsors, getGalleryPhotos } from '@/blocks/_data/cached-queries'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { cn } from '@/utilities/ui'
 
 import type { Sponsor } from '@/payload-types'
+
+const PartnerCard: React.FC<{ sponsor: Sponsor; large?: boolean }> = ({ sponsor, large }) => {
+  const logo = typeof sponsor.logo === 'object' ? sponsor.logo : null
+
+  return (
+    <div className="group relative flex h-full flex-col border border-border bg-background transition-colors duration-200 hover:border-foreground/30">
+      <div
+        className={cn(
+          'flex items-center justify-center bg-white',
+          large ? 'aspect-[16/10] p-10 md:p-12' : 'aspect-[4/3] p-7 md:p-8',
+        )}
+      >
+        {logo ? (
+          <Media
+            resource={logo}
+            className={cn('flex w-full items-center justify-center', large ? 'h-24' : 'h-16')}
+            imgClassName="size-full object-contain motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-[1.04]"
+            size={large ? '(min-width: 1024px) 400px, 50vw' : '(min-width: 1024px) 280px, 50vw'}
+          />
+        ) : (
+          <span className="text-title text-foreground">{sponsor.name}</span>
+        )}
+      </div>
+      <div className="flex flex-1 items-start justify-between gap-4 border-t border-border px-5 py-4">
+        <div className="min-w-0">
+          <h3 className="font-sans text-[0.9375rem] font-semibold tracking-normal text-foreground">
+            {sponsor.url ? (
+              <a
+                href={sponsor.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:outline-2 after:focus-visible:outline-offset-2 after:focus-visible:outline-ring"
+              >
+                {sponsor.name}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              sponsor.name
+            )}
+          </h3>
+          {large && sponsor.description && (
+            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+              {sponsor.description}
+            </p>
+          )}
+        </div>
+        {sponsor.url && (
+          <ArrowUpRight
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground transition-[color,translate] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+const Tier: React.FC<{
+  eyebrow: string
+  heading: string
+  sponsors: Sponsor[]
+  tone?: SectionTone
+  large?: boolean
+}> = ({ eyebrow, heading, sponsors, tone = 'default', large }) =>
+  sponsors.length > 0 ? (
+    <Section tone={tone}>
+      <Reveal>
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <SectionHeader eyebrow={eyebrow} heading={heading} />
+          <p className="dateline text-muted-foreground">
+            {String(sponsors.length).padStart(2, '0')}{' '}
+            {sponsors.length === 1 ? 'partner' : 'partners'}
+          </p>
+        </div>
+      </Reveal>
+      <ul
+        className={cn(
+          'mt-10 grid gap-3 md:mt-14',
+          large
+            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+            : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
+        )}
+      >
+        {sponsors.map((sponsor, i) => (
+          <Reveal key={sponsor.id} as="li" delay={(i % 4) * 60}>
+            <PartnerCard sponsor={sponsor} large={large} />
+          </Reveal>
+        ))}
+      </ul>
+    </Section>
+  ) : null
 
 export const revalidate = 3600
 
 export default async function SponsorsPage() {
-  const payload = await getPayload({ config: configPromise })
-
-  const result = await payload.find({
-    collection: 'sponsors',
-    sort: 'sortOrder',
-    limit: 100,
-    depth: 1,
-  })
-
-  const allSponsors = result.docs as Sponsor[]
+  const [allSponsors, photos] = await Promise.all([
+    getFeaturedSponsors(100, false),
+    getGalleryPhotos(16),
+  ])
 
   const sponsors = allSponsors.filter((s) => s.type === 'sponsor')
   const collaborators = allSponsors.filter((s) => s.type === 'collaborator')
   const mediaPartners = allSponsors.filter((s) => s.type === 'media-partner')
 
   return (
-    <article className="pt-16 pb-24">
-      <section className="container py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-7">
-            <p className="flex items-center gap-3 text-sm tracking-widest uppercase mb-6 font-mono text-primary-deep">
-              <span aria-hidden="true" className="h-px w-8 bg-primary-deep/60" />
-              Partnership
-            </p>
-            <h1 className="text-section font-bold uppercase tracking-tight leading-[1.1] text-balance mb-6">
-              Sponsors & <span className="text-primary-deep">Partners</span>
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl text-justify hyphens-auto">
-              Beyond AI is made possible through the support of our sponsors and partners who share
-              our commitment to responsible AI governance in Africa.
-            </p>
-          </div>
+    <article>
+      <PageHero
+        type="pageHero"
+        eyebrow="Partnership"
+        heading="Sponsors and"
+        headingAccent="partners"
+        subtitle="Beyond AI is made possible by sponsors and partners who share our commitment to responsible AI governance in Africa."
+        media={photos[0]}
+        ctas={[
+          { label: 'Become a sponsor', href: '/become-a-sponsor', variant: 'primary' },
+          { label: 'Contact us', href: '/contact', variant: 'outline' },
+        ]}
+      />
 
-          <div className="lg:col-span-5">
-            <div className="border border-border border-t-2 border-t-primary-deep bg-card p-8">
-              <p className="text-sm tracking-widest uppercase font-mono text-primary-deep mb-3">
-                Support the mission
-              </p>
-              <p className="text-base text-muted-foreground mb-6 leading-relaxed">
-                Partner with Beyond AI and help shape responsible AI governance across Africa.
-              </p>
-              <Link
-                href="/become-a-sponsor"
-                className="group inline-flex items-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground font-semibold text-sm uppercase tracking-wider hover:brightness-110 transition-all"
-              >
-                Become a Sponsor
-                <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {sponsors.length > 0 && (
-        <section className="container py-8">
-          <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-8">Sponsors</h2>
-          <SponsorGrid sponsors={sponsors} />
-        </section>
-      )}
-
-      {collaborators.length > 0 && (
-        <section className="bg-card py-12">
-          <div className="container">
-            <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-8">Collaborators</h2>
-            <SponsorGrid sponsors={collaborators} />
-          </div>
-        </section>
-      )}
-
-      {mediaPartners.length > 0 && (
-        <section className="container py-8">
-          <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-8">Media Partners</h2>
-          <SponsorGrid sponsors={mediaPartners} />
-        </section>
-      )}
-
-      {allSponsors.length === 0 && (
-        <section className="container py-8">
-          <p className="text-muted-foreground">
+      {allSponsors.length > 0 ? (
+        <>
+          <Tier eyebrow="Sponsors" heading="Backing the initiative" sponsors={sponsors} large />
+          <Tier
+            eyebrow="Collaborators"
+            heading="Building it with us"
+            sponsors={collaborators}
+            tone="muted"
+          />
+          <Tier eyebrow="Media partners" heading="Telling the story" sponsors={mediaPartners} />
+        </>
+      ) : (
+        <Section spacing="sm">
+          <p className="max-w-[68ch] text-lead text-muted-foreground">
             We are currently seeking sponsors and partners. Interested in supporting Beyond AI?
           </p>
-        </section>
+        </Section>
       )}
 
-      <section className="container py-12 text-center">
-        <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-4">Interested in Partnering?</h2>
-        <p className="text-muted-foreground mb-6 text-justify hyphens-auto">
-          Support the Beyond AI initiative and help shape AI governance in Africa.
-        </p>
-        <Button asChild size="lg">
-          <Link href="/become-a-sponsor">Become a Sponsor</Link>
-        </Button>
-      </section>
+      <PhotoCta
+        photo={photos[1]}
+        heading="Interested in partnering?"
+        subheading="Support the Beyond AI initiative and help shape AI governance in Africa."
+      >
+        <ButtonLink href="/become-a-sponsor" size="lg" arrow>
+          Become a sponsor
+        </ButtonLink>
+      </PhotoCta>
     </article>
   )
 }
