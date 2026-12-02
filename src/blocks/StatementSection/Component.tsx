@@ -76,40 +76,41 @@ export const StatementSectionBlock: React.FC<Props> = ({
     const lines = (heading ?? '').split(/\r?\n/)
     return (
       <Section tone={tone}>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Text stays on the left */}
+          <div className="lg:col-span-5">
             <Eyebrow className="mb-6">{eyebrow}</Eyebrow>
+
             {heading && (
-              <h2 className="text-[clamp(2.5rem,1.6rem+4vw,5rem)] leading-[1] tracking-tight text-foreground">
+              <h2 className="text-balance text-[clamp(2.5rem,1.6rem+4vw,5rem)] leading-[1] tracking-tight text-foreground">
                 {lines.map((line, i) => (
-                  <span key={i} className={cn('block', i % 2 === 1 && 'lg:pl-[1.5em]')}>
+                  <span key={i} className="block">
                     {line}
                   </span>
                 ))}
               </h2>
             )}
+
+            <Reveal className="mt-8">
+              {copy}
+              {cta && <div className="mt-8">{cta}</div>}
+            </Reveal>
           </div>
-          <Reveal className="lg:col-span-5 lg:pt-4">
-            {copy}
-            {cta && <div className="mt-8">{cta}</div>}
+
+          {/* Images sit together on the right */}
+          <Reveal className="lg:col-span-7">
+            <div className="grid grid-cols-2 items-center gap-3 sm:gap-5">
+              <CollageCell
+                resource={collageImages?.main}
+                className="col-span-2 aspect-[16/9] sm:col-span-1 sm:row-span-2 sm:aspect-[3/4]"
+              />
+
+              <CollageCell resource={collageImages?.topRight} className="aspect-[4/2]" />
+
+              <CollageCell resource={collageImages?.bottomRight} className="aspect-[4/3]" />
+            </div>
           </Reveal>
         </div>
-        <Reveal delay={120}>
-          <div className="mt-14 grid grid-cols-2 gap-3 md:mt-20 lg:grid-cols-12 lg:items-start lg:gap-6">
-            <CollageCell
-              resource={collageImages?.main}
-              className="col-span-2 aspect-4/5 sm:col-span-1 lg:col-span-5"
-            />
-            <CollageCell
-              resource={collageImages?.topRight}
-              className="aspect-4/3 sm:mt-16 lg:col-span-4 lg:mt-24"
-            />
-            <CollageCell
-              resource={collageImages?.bottomRight}
-              className="col-span-2 aspect-4/3 sm:col-span-1 sm:mt-8 lg:col-span-3 lg:mt-10"
-            />
-          </div>
-        </Reveal>
       </Section>
     )
   }
@@ -133,7 +134,12 @@ export const StatementSectionBlock: React.FC<Props> = ({
       {hasImage && (
         <Reveal delay={120}>
           <div className="media-frame relative mt-12 aspect-4/3 md:mt-16 lg:aspect-21/9">
-            <Media resource={image} fill imgClassName="object-cover" size="(min-width: 1280px) 1200px, 100vw" />
+            <Media
+              resource={image}
+              fill
+              imgClassName="object-cover"
+              size="(min-width: 1280px) 1200px, 100vw"
+            />
           </div>
         </Reveal>
       )}
