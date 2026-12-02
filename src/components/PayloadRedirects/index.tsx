@@ -11,7 +11,7 @@ interface Props {
 }
 
 export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }) => {
-  const redirects = await getCachedRedirects()()
+  const redirects = await getCachedRedirects()
 
   const requestedPath = normalizeRedirectPath(url)
   const match = redirects.find((item) => normalizeRedirectPath(item.from) === requestedPath)

@@ -1,13 +1,13 @@
 'use client'
 
 import React, { useState } from 'react'
-import { CheckCircle2 } from '@/components/Icon'
+import { CheckCircle2, ChevronDown } from '@/components/Icon'
+import { cn } from '@/utilities/ui'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { trackEvent } from '@/utilities/analytics'
 import { useFormSubmit } from '@/utilities/useFormSubmit'
 import {
   FormError,
@@ -16,13 +16,6 @@ import {
   PrivacyNotice,
   RequiredMark,
 } from '@/components/FormStatus'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 
 const PARTNERSHIP_OPTIONS = [
   { label: 'Sponsorship', value: 'sponsorship' },
@@ -48,7 +41,6 @@ export const SponsorInquiryForm: React.FC<{ className?: string }> = ({ className
       website: formData.get('website'),
       partnershipInterest: partnershipInterest || undefined,
     }),
-    () => trackEvent('sponsor_inquiry', { partnership_interest: partnershipInterest || undefined }),
   )
 
   const loading = status === 'loading'
@@ -132,18 +124,25 @@ export const SponsorInquiryForm: React.FC<{ className?: string }> = ({ className
         </div>
         <div className="md:col-span-2">
           <Label htmlFor="sponsor-interest">Partnership interest</Label>
-          <Select value={partnershipInterest} onValueChange={setPartnershipInterest}>
-            <SelectTrigger id="sponsor-interest">
-              <SelectValue placeholder="Select partnership type" />
-            </SelectTrigger>
-            <SelectContent>
+          <div className="relative">
+            <select
+              id="sponsor-interest"
+              value={partnershipInterest}
+              onChange={(event) => setPartnershipInterest(event.target.value)}
+              className={cn(
+                'flex h-12 w-full appearance-none rounded-none border border-input bg-card py-2 pr-11 pl-4 text-base transition-[border-color,box-shadow] duration-200 hover:border-foreground/60 focus-visible:border-foreground focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:outline-none',
+                partnershipInterest ? 'text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              <option value="">Select partnership type</option>
               {PARTNERSHIP_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
+                <option key={option.value} value={option.value} className="text-foreground">
                   {option.label}
-                </SelectItem>
+                </option>
               ))}
-            </SelectContent>
-          </Select>
+            </select>
+            <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground" />
+          </div>
         </div>
         <div className="md:col-span-2">
           <Label htmlFor="sponsor-message">

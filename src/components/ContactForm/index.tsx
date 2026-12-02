@@ -13,7 +13,6 @@ import {
   PrivacyNotice,
   RequiredMark,
 } from '@/components/FormStatus'
-import { trackEvent } from '@/utilities/analytics'
 import { useFormSubmit } from '@/utilities/useFormSubmit'
 
 export const ContactForm: React.FC<{ className?: string }> = ({ className }) => {
@@ -27,7 +26,6 @@ export const ContactForm: React.FC<{ className?: string }> = ({ className }) => 
       source: 'contact-form',
       website: formData.get('website'),
     }),
-    () => trackEvent('contact_submit', { source: 'contact-form' }),
   )
 
   const loading = status === 'loading'

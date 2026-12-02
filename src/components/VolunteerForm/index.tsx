@@ -14,7 +14,6 @@ import {
   RequiredMark,
 } from '@/components/FormStatus'
 import { ButtonLink } from '@/components/ButtonLink'
-import { trackEvent } from '@/utilities/analytics'
 import { useFormSubmit } from '@/utilities/useFormSubmit'
 
 const AREAS_OF_INTEREST = [
@@ -46,7 +45,6 @@ export const VolunteerForm: React.FC<{ className?: string }> = ({ className }) =
       message: formData.get('message'),
       website: formData.get('website'),
     }),
-    () => trackEvent('volunteer_signup'),
   )
 
   const loading = status === 'loading'

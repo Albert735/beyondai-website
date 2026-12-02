@@ -1,5 +1,3 @@
-import type { SiteSetting } from '@/payload-types'
-
 import { getCachedGlobal } from './getGlobals'
 
 export type Branding = {
@@ -10,7 +8,7 @@ export type Branding = {
 }
 
 export async function getBranding(): Promise<Branding> {
-  const settings = (await getCachedGlobal('site-settings', 1)()) as SiteSetting | null
+  const settings = await getCachedGlobal('site-settings', 1)
   const branding = settings?.branding
   const siteName = settings?.siteName || 'Beyond AI'
 
