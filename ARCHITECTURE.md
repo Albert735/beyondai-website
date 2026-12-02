@@ -149,10 +149,9 @@ bodies, cookies and authorization headers — form submissions are other people'
 data. Vercel Analytics and Speed Insights are cookieless and consent-exempt, and are the
 only source of field Core Web Vitals.
 
-CSP violations POST to `/api/csp-report`. The policy is still `Report-Only` by design:
-enforcing it blind would break `/admin`, which needs inline scripts and `unsafe-eval`. The
-path to promotion is to read the reports, then give `/admin` its own looser policy via a
-second `source` entry in `headers.ts` so the public site can drop `unsafe-eval`.
+The Content-Security-Policy is enforced on the public site (no `unsafe-eval` in production)
+and stays `Report-Only` on `/admin`, which needs inline scripts and `unsafe-eval`; both are
+built by `buildContentSecurityPolicy` in `headers.ts`. Violations POST to `/api/csp-report`.
 
 ## Known ceilings
 

@@ -8,7 +8,6 @@ import {
   ArrowLeft02Icon,
   ArrowRight01Icon,
   ArrowRight02Icon,
-  ArrowUp01Icon,
   ArrowUpRight01Icon,
   Calendar03Icon,
   Call02Icon,
@@ -81,7 +80,6 @@ export const CheckCircle2 = create(CheckmarkCircle02Icon, 'check-circle')
 export const ChevronDown = create(ArrowDown01Icon, 'chevron-down')
 export const ChevronLeft = create(ArrowLeft01Icon, 'chevron-left')
 export const ChevronRight = create(ArrowRight01Icon, 'chevron-right')
-export const ChevronUp = create(ArrowUp01Icon, 'chevron-up')
 export const Clock = create(Clock01Icon, 'clock')
 export const Copy = create(Copy01Icon, 'copy')
 export const Info = create(InformationCircleIcon, 'info')

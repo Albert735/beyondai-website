@@ -7,10 +7,8 @@ import React from 'react'
 import { NewsletterForm } from '@/components/NewsletterForm'
 import { SiteLogo } from '@/components/SiteLogo'
 import { SocialLinks } from '@/components/SocialLinks'
-import { CookieSettingsLink } from '@/components/CookieConsent/ReopenLink'
 import { Eyebrow } from '@/components/SectionHeader'
 
-import type { Footer as FooterGlobal, SiteSetting } from '@/payload-types'
 import { DEFAULT_FOOTER_COLUMNS } from './defaults'
 
 const linkClass =
@@ -18,8 +16,8 @@ const linkClass =
 
 export async function Footer() {
   const [siteSettings, footerData, { logoUrl, logoAlt, logoHeight }] = await Promise.all([
-    getCachedGlobal('site-settings', 1)() as Promise<SiteSetting | null>,
-    getCachedGlobal('footer', 1)() as Promise<FooterGlobal | null>,
+    getCachedGlobal('site-settings', 1),
+    getCachedGlobal('footer', 1),
     getBranding(),
   ])
 
@@ -140,7 +138,6 @@ export async function Footer() {
             <Link href="/privacy" className="inline-flex min-h-8 items-center hover:text-foreground">
               Privacy
             </Link>
-            <CookieSettingsLink className="inline-flex min-h-8 items-center hover:text-foreground" />
           </div>
         </div>
       </div>

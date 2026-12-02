@@ -5,13 +5,7 @@ declare global {
       DATABASE_URL: string
       NEXT_PUBLIC_SERVER_URL: string
       VERCEL_PROJECT_PRODUCTION_URL: string
-      NEXT_PUBLIC_GA_ID?: string
     }
-  }
-
-  interface Window {
-    dataLayer?: unknown[]
-    gtag?: (...args: unknown[]) => void
   }
 }
 

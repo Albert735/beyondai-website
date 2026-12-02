@@ -19,8 +19,8 @@ async function getGlobal<T extends Global>(slug: T, depth = 0): Promise<DataFrom
   return global
 }
 
-export const getCachedGlobal = <T extends Global>(slug: T, depth = 0) =>
+export const getCachedGlobal = <T extends Global>(slug: T, depth = 0): Promise<DataFromGlobalSlug<T>> =>
   unstable_cache(async () => getGlobal<T>(slug, depth), [slug, String(depth)], {
     tags: [`global_${slug}`],
     revalidate: CACHE_TTL_SECONDS,
-  })
+  })()

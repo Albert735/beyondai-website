@@ -26,12 +26,6 @@ const originOf = (value?: string): string => {
   }
 }
 
-const GOOGLE_ANALYTICS = [
-  'https://*.googletagmanager.com',
-  'https://*.google-analytics.com',
-  'https://*.analytics.google.com',
-]
-
 const VERCEL_TOOLBAR = {
   script: ['https://vercel.live'],
   connect: ['https://vercel.live', 'wss://ws-us3.pusher.com'],
@@ -67,14 +61,13 @@ export const buildContentSecurityPolicy = ({
       "'self'",
       "'unsafe-inline'",
       allowEval ? "'unsafe-eval'" : '',
-      ...GOOGLE_ANALYTICS,
       ...toolbar('script'),
     ],
     'style-src': ["'self'", "'unsafe-inline'", ...toolbar('style')],
-    'img-src': ["'self'", 'data:', 'blob:', mediaOrigin, ...GOOGLE_ANALYTICS, ...toolbar('img')],
+    'img-src': ["'self'", 'data:', 'blob:', mediaOrigin, ...toolbar('img')],
     'media-src': ["'self'", 'blob:', mediaOrigin],
     'font-src': ["'self'", 'data:', ...toolbar('font')],
-    'connect-src': ["'self'", mediaOrigin, sentryOrigin, ...GOOGLE_ANALYTICS, ...toolbar('connect')],
+    'connect-src': ["'self'", mediaOrigin, sentryOrigin, ...toolbar('connect')],
     'frame-src': ["'self'", ...LUMA_HOSTNAMES.map((host) => `https://${host}`), ...toolbar('frame')],
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],

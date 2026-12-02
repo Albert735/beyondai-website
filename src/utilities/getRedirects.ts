@@ -21,4 +21,4 @@ export const getCachedRedirects = () =>
   unstable_cache(async () => getRedirects(), ['redirects'], {
     tags: ['redirects'],
     revalidate: CACHE_TTL_SECONDS,
-  })
+  })()

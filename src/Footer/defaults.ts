@@ -1,4 +1,4 @@
-export type FooterColumnFallback = {
+type FooterColumnFallback = {
   heading: string
   links: { label: string; href: string; newTab?: boolean }[]
 }

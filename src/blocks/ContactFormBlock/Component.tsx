@@ -1,7 +1,7 @@
 import React from 'react'
 import { Clock, Mail, MapPin, Phone } from '@/components/Icon'
 
-import type { ContactFormBlockType, SiteSetting } from '@/payload-types'
+import type { ContactFormBlockType } from '@/payload-types'
 import { ContactForm } from '@/components/ContactForm'
 import { SocialLinks } from '@/components/SocialLinks'
 import { Section } from '@/components/Section'
@@ -19,7 +19,7 @@ export const ContactFormBlockComponent: React.FC<Props> = async ({
   heading,
   subheading,
 }) => {
-  const settings = (await getCachedGlobal('site-settings', 1)()) as SiteSetting | null
+  const settings = await getCachedGlobal('site-settings', 1)
   const social = settings?.socialLinks
   const hasSocial = Boolean(
     social?.twitter || social?.linkedin || social?.instagram || social?.youtube || social?.facebook,

@@ -12,7 +12,6 @@ import {
   PrivacyNotice,
   RequiredMark,
 } from '@/components/FormStatus'
-import { trackEvent } from '@/utilities/analytics'
 import { useFormSubmit } from '@/utilities/useFormSubmit'
 
 export const NewsletterForm: React.FC<{ className?: string; compact?: boolean }> = ({
@@ -30,7 +29,6 @@ export const NewsletterForm: React.FC<{ className?: string; compact?: boolean }>
       country: formData.get('country'),
       website: formData.get('website'),
     }),
-    () => trackEvent('newsletter_subscribe'),
   )
 
   if (status === 'success') {
