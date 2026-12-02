@@ -8,9 +8,13 @@ import { NewsletterForm } from '@/components/NewsletterForm'
 import { SiteLogo } from '@/components/SiteLogo'
 import { SocialLinks } from '@/components/SocialLinks'
 import { CookieSettingsLink } from '@/components/CookieConsent/ReopenLink'
+import { Eyebrow } from '@/components/SectionHeader'
 
 import type { Footer as FooterGlobal, SiteSetting } from '@/payload-types'
 import { DEFAULT_FOOTER_COLUMNS } from './defaults'
+
+const linkClass =
+  'inline-flex min-h-8 items-center text-[0.9375rem] text-muted-foreground transition-colors duration-200 hover:text-foreground'
 
 export async function Footer() {
   const [siteSettings, footerData, { logoUrl, logoAlt, logoHeight }] = await Promise.all([
@@ -42,101 +46,102 @@ export async function Footer() {
     footerData?.copyrightText || '© {year} Beyond AI. All rights reserved.'
   const copyright = copyrightTemplate.replace('{year}', String(new Date().getFullYear()))
 
+  const social = siteSettings?.socialLinks
+
   return (
-    <footer className="mt-16 border-t border-border bg-dark text-dark-foreground">
-      <div className="container py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-2">
-            <Link className="flex items-center mb-4" href="/">
+    <footer className="tone-muted mt-auto border-t border-border">
+      <div className="container">
+        <div
+          id="footer-newsletter"
+          className="grid grid-cols-1 gap-10 border-b border-border py-16 md:py-20 lg:grid-cols-12 lg:items-end lg:gap-12"
+        >
+          <div className="lg:col-span-6">
+            <Eyebrow className="mb-5">{newsletterHeading}</Eyebrow>
+            <h2 className="max-w-[16ch] text-section text-foreground">{newsletterSubheading}</h2>
+          </div>
+          <div className="lg:col-span-6">
+            <NewsletterForm compact />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-8 gap-y-12 py-14 md:grid-cols-4 lg:grid-cols-12">
+          <div className="col-span-2 md:col-span-4 lg:col-span-4">
+            <Link href="/" className="inline-block text-foreground" aria-label={`${logoAlt ?? 'Beyond AI'} home`}>
               <SiteLogo src={logoUrl} alt={logoAlt} height={logoHeight} />
             </Link>
-            <p className="text-sm text-muted-foreground max-w-sm">
+            <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-muted-foreground">
               {siteSettings?.siteDescription ||
                 'A civic platform for AI governance and digital transformation in Africa.'}
             </p>
             <SocialLinks
-              twitter={siteSettings?.socialLinks?.twitter}
-              linkedin={siteSettings?.socialLinks?.linkedin}
-              instagram={siteSettings?.socialLinks?.instagram}
-              youtube={siteSettings?.socialLinks?.youtube}
-              facebook={siteSettings?.socialLinks?.facebook}
-              className="mt-4"
+              twitter={social?.twitter}
+              linkedin={social?.linkedin}
+              instagram={social?.instagram}
+              youtube={social?.youtube}
+              facebook={social?.facebook}
+              className="mt-6"
             />
           </div>
 
           {columns.map((column, i) => (
-            <div key={`${column.heading}-${i}`}>
-              <h3 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">
+            <nav
+              key={`${column.heading}-${i}`}
+              aria-label={column.heading}
+              className="lg:col-span-2"
+            >
+              <h3 className="mb-4 font-sans text-xs font-semibold tracking-[0.14em] text-foreground uppercase">
                 {column.heading}
               </h3>
-              <nav className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-1">
                 {column.links.map((link) => (
-                  <Link
-                    key={link.href + link.label}
-                    href={link.href}
-                    {...(link.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
-                    className="text-sm text-muted-foreground hover:text-primary-deep transition-colors"
-                  >
-                    {link.label}
-                  </Link>
+                  <li key={link.href + link.label}>
+                    <Link
+                      href={link.href}
+                      {...(link.newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+                      className={linkClass}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
                 ))}
-              </nav>
-            </div>
+              </ul>
+            </nav>
           ))}
 
-          <div id="footer-newsletter">
-            <h3 className="font-semibold mb-4 text-sm uppercase tracking-wider text-muted-foreground">
-              {newsletterHeading}
-            </h3>
-            <p className="text-sm text-muted-foreground mb-3">{newsletterSubheading}</p>
-            <NewsletterForm compact />
-
-            <h3 className="font-semibold mb-4 mt-6 text-sm uppercase tracking-wider text-muted-foreground">
-              Contact
-            </h3>
-            <div className="space-y-2 text-sm">
-              {siteSettings?.contactEmail && (
-                <p>
-                  <a
-                    href={`mailto:${siteSettings.contactEmail}`}
-                    className="text-muted-foreground hover:text-primary-deep transition-colors"
-                  >
+          {(siteSettings?.contactEmail || siteSettings?.contactPhone || siteSettings?.address) && (
+            <div className="col-span-2 md:col-span-2 lg:col-span-4">
+              <h3 className="mb-4 font-sans text-xs font-semibold tracking-[0.14em] text-foreground uppercase">
+                Contact
+              </h3>
+              <address className="flex flex-col gap-1 not-italic">
+                {siteSettings?.contactEmail && (
+                  <a href={`mailto:${siteSettings.contactEmail}`} className={linkClass}>
                     {siteSettings.contactEmail}
                   </a>
-                </p>
-              )}
-              {siteSettings?.contactPhone && (
-                <p>
-                  <a
-                    href={`tel:${siteSettings.contactPhone}`}
-                    className="text-muted-foreground hover:text-primary-deep transition-colors"
-                  >
+                )}
+                {siteSettings?.contactPhone && (
+                  <a href={`tel:${siteSettings.contactPhone.replace(/\s+/g, '')}`} className={linkClass}>
                     {siteSettings.contactPhone}
                   </a>
-                </p>
-              )}
-              {siteSettings?.address && (
-                <p className="text-muted-foreground whitespace-pre-line">{siteSettings.address}</p>
-              )}
+                )}
+                {siteSettings?.address && (
+                  <p className="mt-2 max-w-xs text-[0.9375rem] leading-relaxed whitespace-pre-line text-muted-foreground">
+                    {siteSettings.address}
+                  </p>
+                )}
+              </address>
             </div>
-          </div>
+          )}
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <p>{copyright}</p>
-            <Link href="/privacy" className="hover:text-primary-deep transition-colors">
+        <div className="flex flex-col gap-3 border-t border-border py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+          <p>{copyright}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <Link href="/privacy" className="inline-flex min-h-8 items-center hover:text-foreground">
               Privacy
             </Link>
-            <CookieSettingsLink className="hover:text-primary-deep transition-colors" />
+            <CookieSettingsLink className="inline-flex min-h-8 items-center hover:text-foreground" />
           </div>
-          <SocialLinks
-            twitter={siteSettings?.socialLinks?.twitter}
-            linkedin={siteSettings?.socialLinks?.linkedin}
-            instagram={siteSettings?.socialLinks?.instagram}
-            youtube={siteSettings?.socialLinks?.youtube}
-            facebook={siteSettings?.socialLinks?.facebook}
-          />
         </div>
       </div>
     </footer>

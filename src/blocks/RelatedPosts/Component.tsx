@@ -7,7 +7,7 @@ import type { Post } from '@/payload-types'
 import { ArticleCard } from '@/components/ArticleCard'
 import { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
-export type RelatedPostsProps = {
+type RelatedPostsProps = {
   className?: string
   docs?: Post[]
   introContent?: DefaultTypedEditorState
@@ -17,18 +17,22 @@ export const RelatedPosts: React.FC<RelatedPostsProps> = (props) => {
   const { className, docs, introContent } = props
 
   return (
-    <div className={clsx('lg:container', className)}>
+    <section aria-labelledby="related-posts-heading" className={clsx('lg:container', className)}>
       {introContent && <RichText data={introContent} enableGutter={false} />}
 
-      <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-6">Continue Reading</h2>
+      <h2 id="related-posts-heading" className="text-section mb-8">
+        Continue reading
+      </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {docs?.map((doc, index) => {
-          if (typeof doc === 'string') return null
-
-          return <ArticleCard key={index} post={doc} />
+      <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+        {docs?.map((doc) => {
+          return (
+            <li key={doc.id} className="min-w-0">
+              <ArticleCard post={doc} />
+            </li>
+          )
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }

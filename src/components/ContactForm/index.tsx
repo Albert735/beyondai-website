@@ -1,13 +1,18 @@
 'use client'
 
 import React from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { CheckCircle } from 'lucide-react'
+import { CheckCircle2 } from '@/components/Icon'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { FormError, FormSuccess, HoneypotField, PrivacyNotice } from '@/components/FormStatus'
+import {
+  FormError,
+  FormSuccess,
+  HoneypotField,
+  PrivacyNotice,
+  RequiredMark,
+} from '@/components/FormStatus'
 import { trackEvent } from '@/utilities/analytics'
 import { useFormSubmit } from '@/utilities/useFormSubmit'
 
@@ -25,96 +30,85 @@ export const ContactForm: React.FC<{ className?: string }> = ({ className }) => 
     () => trackEvent('contact_submit', { source: 'contact-form' }),
   )
 
+  const loading = status === 'loading'
+
+  if (status === 'success') {
+    return (
+      <FormSuccess className={className}>
+        <p className="flex items-center gap-2 font-heading text-title text-foreground">
+          <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
+          Message sent
+        </p>
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">
+          Thank you for reaching out. A member of the team will reply by email, usually within 48
+          hours.
+        </p>
+        <Button type="button" variant="outline" className="mt-6" onClick={reset}>
+          Send another message
+        </Button>
+      </FormSuccess>
+    )
+  }
+
   return (
-    <div className={className}>
-      <AnimatePresence mode="wait">
-        {status === 'success' ? (
-          <FormSuccess
-            key="success"
-            className="flex flex-col items-center justify-center py-12 text-center"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.1, type: 'spring', stiffness: 200, damping: 15 }}
-            >
-              <CheckCircle className="w-16 h-16 text-primary-deep mb-6" strokeWidth={1.5} />
-            </motion.div>
-            <h3 className="text-lg font-bold text-gray-900 uppercase tracking-tight mb-2">
-              Message Sent
-            </h3>
-            <p className="text-muted-foreground mb-8">
-              Thank you for reaching out. We typically respond within 48 hours.
-            </p>
-            <button
-              onClick={reset}
-              className="text-sm text-primary-deep uppercase tracking-wider hover:brightness-110 transition-all"
-            >
-              Send Another Message
-            </button>
-          </FormSuccess>
-        ) : (
-          <motion.form
-            key="form"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.3 }}
-            onSubmit={onSubmit}
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <Label htmlFor="contact-name">Name *</Label>
-                <Input
-                  id="contact-name"
-                  name="name"
-                  placeholder="Your name"
-                  autoComplete="name"
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="contact-email">Email *</Label>
-                <Input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
-              </div>
-              <div className="md:col-span-2">
-                <Label htmlFor="contact-subject">Subject</Label>
-                <Input id="contact-subject" name="subject" placeholder="Subject" />
-              </div>
-              <div className="md:col-span-2">
-                <Label htmlFor="contact-message">Message *</Label>
-                <Textarea
-                  id="contact-message"
-                  name="message"
-                  placeholder="Your message"
-                  rows={5}
-                  required
-                />
-              </div>
-            </div>
-            <HoneypotField />
-            <Button
-              type="submit"
-              className="mt-6 w-full uppercase tracking-wider font-semibold"
-              disabled={status === 'loading'}
-            >
-              {status === 'loading' ? 'Sending...' : 'Send Message'}
-            </Button>
-            <PrivacyNotice
-              className="mt-3"
-              purpose="We'll only use these details to reply to you."
-            />
-            {status === 'error' && <FormError className="mt-3" message={errorMessage} />}
-          </motion.form>
-        )}
-      </AnimatePresence>
-    </div>
+    <form onSubmit={onSubmit} className={className} aria-label="Contact us">
+      <p className="mb-6 text-sm text-muted-foreground">Fields marked * are required.</p>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div>
+          <Label htmlFor="contact-name">
+            Name <RequiredMark />
+          </Label>
+          <Input
+            id="contact-name"
+            name="name"
+            placeholder="Ama Mensah"
+            autoComplete="name"
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="contact-email">
+            Email <RequiredMark />
+          </Label>
+          <Input
+            id="contact-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            required
+          />
+        </div>
+        <div className="md:col-span-2">
+          <Label htmlFor="contact-subject">Subject</Label>
+          <Input id="contact-subject" name="subject" placeholder="What is this about?" />
+        </div>
+        <div className="md:col-span-2">
+          <Label htmlFor="contact-message">
+            Message <RequiredMark />
+          </Label>
+          <Textarea
+            id="contact-message"
+            name="message"
+            placeholder="How can we help?"
+            rows={6}
+            required
+          />
+        </div>
+      </div>
+      <HoneypotField />
+      {status === 'error' && <FormError className="mt-6" message={errorMessage} />}
+      <Button
+        type="submit"
+        size="lg"
+        className="mt-6 w-full sm:w-auto"
+        disabled={loading}
+        aria-busy={loading}
+      >
+        {loading ? 'Sending…' : 'Send message'}
+      </Button>
+      <PrivacyNotice className="mt-4" purpose="We'll only use these details to reply to you." />
+    </form>
   )
 }

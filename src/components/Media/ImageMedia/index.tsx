@@ -11,6 +11,9 @@ import type { Props as MediaProps } from '../types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { buildMediaLoader } from '@/utilities/payloadImageLoader'
 
+const FALLBACK_WIDTH = 1200
+const FALLBACK_HEIGHT = 800
+
 export const ImageMedia: React.FC<MediaProps> = (props) => {
   const {
     alt: altFromProps,
@@ -33,8 +36,8 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   if (!src && resource && typeof resource === 'object') {
     const { alt: altFromResource, height: fullHeight, url, width: fullWidth } = resource
 
-    width = fullWidth!
-    height = fullHeight!
+    width = fullWidth ?? undefined
+    height = fullHeight ?? undefined
     alt = altFromResource || ''
 
     const cacheTag = resource.updatedAt
@@ -42,6 +45,8 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     src = getMediaUrl(url, cacheTag)
     loader = buildMediaLoader(resource)
   }
+
+  if (!src) return null
 
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
 
@@ -57,13 +62,13 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
         alt={alt || ''}
         className={cn(imgClassName)}
         fill={fill}
-        height={!fill ? height : undefined}
+        height={!fill ? (height ?? FALLBACK_HEIGHT) : undefined}
         loader={loader}
         priority={priority}
         loading={loading}
         sizes={sizes}
         src={src}
-        width={!fill ? width : undefined}
+        width={!fill ? (width ?? FALLBACK_WIDTH) : undefined}
       />
     </picture>
   )

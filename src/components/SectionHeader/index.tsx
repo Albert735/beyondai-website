@@ -1,5 +1,32 @@
 import React from 'react'
 
+import { cn } from '@/utilities/ui'
+import { Highlight } from '@/components/Highlight'
+
+const cleanEyebrow = (value?: string | null) =>
+  value
+    ?.trim()
+    .replace(/^\[\s*(.*?)\s*\]$/, '$1')
+    .trim() || null
+
+export const Eyebrow: React.FC<{
+  children?: string | null
+  className?: string
+  as?: 'p' | 'span'
+}> = ({ children, className, as: Tag = 'p' }) => {
+  const text = cleanEyebrow(children)
+  if (!text) return null
+  return <Tag className={cn('eyebrow', className)}>{text}</Tag>
+}
+
+export const renderLines = (value: string): React.ReactNode =>
+  value.split(/\r?\n/).map((line, i, arr) => (
+    <React.Fragment key={i}>
+      {line}
+      {i < arr.length - 1 && <br />}
+    </React.Fragment>
+  ))
+
 type SectionHeaderProps = {
   eyebrow?: string | null
   heading?: string | null
@@ -7,7 +34,10 @@ type SectionHeaderProps = {
   subheading?: string | null
   onColored?: boolean
   className?: string
+  align?: 'start' | 'center'
+  size?: 'section' | 'hero'
   as?: 'h1' | 'h2'
+  action?: React.ReactNode
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
@@ -15,42 +45,61 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   heading,
   headingAccent,
   subheading,
-  onColored = false,
   className,
+  align = 'start',
+  size = 'section',
   as = 'h2',
+  action,
 }) => {
   if (!eyebrow && !heading && !headingAccent && !subheading) return null
 
-  const eyebrowColor = onColored ? 'text-primary-foreground/60' : 'text-primary-deep'
-  const headingColor = onColored ? 'text-primary-foreground' : 'text-foreground'
-  const subColor = onColored ? 'text-primary-foreground/70' : 'text-muted-foreground'
   const Heading = as
+  const centered = align === 'center'
 
-  return (
-    <div className={className}>
-      {eyebrow && (
-        <p className={`text-sm tracking-widest uppercase mb-4 font-mono ${eyebrowColor}`}>
-          {eyebrow}
-        </p>
-      )}
+  const body = (
+    <div className={cn(centered && 'mx-auto max-w-3xl text-center', !action && className)}>
+      <Eyebrow className={cn('mb-5', centered && 'justify-center')}>{eyebrow}</Eyebrow>
       {(heading || headingAccent) && (
         <Heading
-          className={`text-section font-bold uppercase tracking-tight text-balance ${headingColor}`}
+          className={cn(
+            'text-foreground text-balance',
+            size === 'hero' ? 'text-hero' : 'text-section',
+            !centered && 'max-w-[22ch]',
+          )}
         >
-          {heading}
+          {heading && renderLines(heading)}
           {headingAccent && (
             <>
-              {heading && <br />}
-              <span className={onColored ? 'text-primary' : 'text-primary-deep'}>
-                {headingAccent}
-              </span>
+              {heading && ' '}
+              <Highlight>{headingAccent}</Highlight>
             </>
           )}
         </Heading>
       )}
       {subheading && (
-        <p className={`mt-5 max-w-2xl text-base leading-relaxed ${subColor}`}>{subheading}</p>
+        <p
+          className={cn(
+            'mt-5 max-w-2xl text-lead text-muted-foreground',
+            centered && 'mx-auto',
+          )}
+        >
+          {subheading}
+        </p>
       )}
+    </div>
+  )
+
+  if (!action) return body
+
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12',
+        className,
+      )}
+    >
+      {body}
+      <div className="shrink-0">{action}</div>
     </div>
   )
 }

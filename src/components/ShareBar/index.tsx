@@ -1,88 +1,72 @@
 'use client'
 
-import React, { useState, useCallback } from 'react'
-import { Link2, Check } from 'lucide-react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Link2, Check } from '@/components/Icon'
 
 const XIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 )
 
 const LinkedInIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
   </svg>
 )
 
+const buttonClass =
+  'inline-flex size-11 items-center justify-center border border-border bg-background text-foreground transition-colors hover:border-foreground hover:bg-muted'
+
 export const ShareBar: React.FC<{ title: string; url: string }> = ({ title, url }) => {
   const [copied, setCopied] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const shareUrl = url
+  useEffect(() => () => clearTimeout(timer.current), [])
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(shareUrl)
+      await navigator.clipboard.writeText(url)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      clearTimeout(timer.current)
+      timer.current = setTimeout(() => setCopied(false), 2000)
     } catch {}
-  }, [shareUrl])
+  }, [url])
 
-  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(shareUrl)}`
-  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
-
-  const buttonClass =
-    'w-10 h-10 bg-white border border-gray-200 flex items-center justify-center text-gray-400 hover:text-black hover:border-gray-400 transition-colors'
+  const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
+  const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`
 
   return (
-    <>
-      <div className="fixed left-6 top-1/2 -translate-y-1/2 flex-col gap-3 z-40 hidden lg:flex">
-        <a
-          href={twitterUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass}
-          aria-label="Share on X"
-        >
-          <XIcon className="w-4 h-4" />
-        </a>
-        <a
-          href={linkedInUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass}
-          aria-label="Share on LinkedIn"
-        >
-          <LinkedInIcon className="w-4 h-4" />
-        </a>
-        <button onClick={handleCopy} className={buttonClass} aria-label="Copy link">
-          {copied ? <Check className="w-4 h-4 text-primary-deep" /> : <Link2 className="w-4 h-4" />}
-        </button>
-      </div>
-
-      <div className="fixed bottom-0 left-0 right-0 flex justify-center gap-4 p-3 bg-white/90 backdrop-blur-sm border-t border-gray-200 lg:hidden z-40">
-        <a
-          href={twitterUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass}
-          aria-label="Share on X"
-        >
-          <XIcon className="w-4 h-4" />
-        </a>
-        <a
-          href={linkedInUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass}
-          aria-label="Share on LinkedIn"
-        >
-          <LinkedInIcon className="w-4 h-4" />
-        </a>
-        <button onClick={handleCopy} className={buttonClass} aria-label="Copy link">
-          {copied ? <Check className="w-4 h-4 text-primary-deep" /> : <Link2 className="w-4 h-4" />}
-        </button>
-      </div>
-    </>
+    <div className="mx-auto flex max-w-[68ch] flex-wrap items-center gap-3 border-y border-border py-4">
+      <p className="dateline mr-auto text-muted-foreground">Share this article</p>
+      <a
+        href={twitterUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonClass}
+        aria-label="Share on X (opens in a new tab)"
+      >
+        <XIcon className="size-4" />
+      </a>
+      <a
+        href={linkedInUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonClass}
+        aria-label="Share on LinkedIn (opens in a new tab)"
+      >
+        <LinkedInIcon className="size-4" />
+      </a>
+      <button type="button" onClick={handleCopy} className={buttonClass} aria-label="Copy link">
+        {copied ? (
+          <Check className="size-4" aria-hidden="true" />
+        ) : (
+          <Link2 className="size-4" aria-hidden="true" />
+        )}
+      </button>
+      <span aria-live="polite" className="dateline min-w-16 text-foreground">
+        {copied ? 'Copied' : ''}
+      </span>
+    </div>
   )
 }

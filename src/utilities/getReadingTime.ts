@@ -5,6 +5,16 @@ export function getReadingTime(content: Record<string, unknown> | null | undefin
   return Math.max(1, Math.ceil(wordCount / 200))
 }
 
+export function excerptFromRichText(
+  content: Record<string, unknown> | null | undefined,
+  maxChars = 220,
+): string {
+  if (!content) return ''
+  const text = extractText(content).replace(/\s+/g, ' ').trim()
+  if (text.length <= maxChars) return text
+  return text.slice(0, text.lastIndexOf(' ', maxChars)).replace(/[,.;:]$/, '') + '…'
+}
+
 function extractText(node: Record<string, unknown>): string {
   let text = ''
   if (typeof node.text === 'string') text += node.text + ' '

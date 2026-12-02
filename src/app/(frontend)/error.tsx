@@ -1,9 +1,11 @@
 'use client'
 
 import React from 'react'
-import Link from 'next/link'
 
+import { ButtonLink } from '@/components/ButtonLink'
 import { Button } from '@/components/ui/button'
+import { Section } from '@/components/Section'
+import { Eyebrow } from '@/components/SectionHeader'
 
 export default function ErrorBoundary({
   error,
@@ -17,25 +19,23 @@ export default function ErrorBoundary({
   }, [error])
 
   return (
-    <div className="container flex min-h-[60vh] flex-col items-center justify-center py-24 text-center">
-      <p className="font-mono text-sm uppercase tracking-[0.3em] text-primary-deep">Error</p>
-      <h1 className="mt-4 text-3xl font-bold tracking-tight md:text-4xl">
-        Something went wrong on our end
-      </h1>
-      <p className="mt-4 max-w-md text-muted-foreground">
-        This page failed to load. It is not something you did — trying again often works.
+    <Section>
+      <Eyebrow className="mb-6">Error</Eyebrow>
+      <h1 className="text-hero max-w-[16ch] text-balance">Something went wrong</h1>
+      <p className="mt-6 max-w-[56ch] text-lead text-muted-foreground">
+        This page failed to load. It is not something you did, and trying again often works.
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <Button onClick={reset}>Try again</Button>
-        <Button asChild variant="outline">
-          <Link href="/">Back to home</Link>
+      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+        <Button size="lg" onClick={reset} className="w-full sm:w-auto">
+          Try again
         </Button>
+        <ButtonLink href="/" variant="outline" size="lg" className="w-full sm:w-auto">
+          Back to home
+        </ButtonLink>
       </div>
       {error.digest && (
-        <p className="mt-8 font-mono text-xs text-muted-foreground">
-          Reference: {error.digest}
-        </p>
+        <p className="dateline mt-10 text-muted-foreground">Reference: {error.digest}</p>
       )}
-    </div>
+    </Section>
   )
 }

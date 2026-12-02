@@ -1,22 +1,27 @@
 import type { Metadata } from 'next'
 
+import { Geist_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
-import { Inter_Tight } from 'next/font/google'
 import React, { Suspense } from 'react'
 
-const clashGrotesk = localFont({
-  src: './fonts/ClashGrotesk-Variable.woff2',
-  variable: '--font-clash-grotesk',
+const luxeUno = localFont({
+  src: [
+    { path: './fonts/LuxeUno-Light.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/LuxeUno-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/LuxeUno-Italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/LuxeUno-SemiBold.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/LuxeUno-Bold.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/LuxeUno-Heavy.woff2', weight: '800', style: 'normal' },
+  ],
+  variable: '--font-luxe-uno',
   display: 'swap',
-  weight: '200 700',
-  fallback: ['system-ui', 'Arial', 'sans-serif'],
-  adjustFontFallback: 'Arial',
 })
 
-const interTight = Inter_Tight({
+const geistMono = Geist_Mono({
   subsets: ['latin'],
-  variable: '--font-inter-tight',
+  variable: '--font-geist-mono',
   display: 'swap',
+  weight: ['400', '500'],
 })
 
 import { AdminBar } from '@/components/AdminBar'
@@ -51,7 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const faviconUrl = favicon?.url
 
   return (
-    <html className={`${clashGrotesk.variable} ${interTight.variable}`} lang="en" data-scroll-behavior="smooth">
+    <html className={`${luxeUno.variable} ${geistMono.variable}`} lang="en" data-scroll-behavior="smooth">
       <head>
         {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
         {faviconUrl ? (
@@ -78,12 +83,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-background focus:px-4 focus:py-2 focus:text-foreground focus:outline focus:outline-2 focus:outline-primary-deep"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-primary focus:px-5 focus:py-3 focus:font-semibold focus:text-primary-foreground"
         >
           Skip to content
         </a>
         <Header />
-        <main id="main-content">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
         <Footer />
         {gaId ? <CookieConsent /> : null}
         {gaId ? (

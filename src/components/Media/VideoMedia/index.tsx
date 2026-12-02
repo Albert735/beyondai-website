@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import type { Props as MediaProps } from '../types'
 
-import { Pause, Play } from 'lucide-react'
+import { Pause, Play } from '@/components/Icon'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export const VideoMedia: React.FC<MediaProps> = (props) => {

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { draftMode } from 'next/headers'
+import { notFound } from 'next/navigation'
 import React from 'react'
 import RichText from '@/components/RichText'
 
@@ -10,8 +11,6 @@ import type { Post } from '@/payload-types'
 
 import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
-import { decodeSlug, queryBySlug } from '@/utilities/queryBySlug'
-import { notFound } from 'next/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ReadingProgressBar } from '@/components/ReadingProgressBar'
 import { ShareBar } from '@/components/ShareBar'
@@ -19,6 +18,7 @@ import { AuthorBio } from '@/components/AuthorBio'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { StructuredData, articleSchema } from '@/components/StructuredData'
 import { collectSlugs } from '@/utilities/staticParams'
+import { decodeSlug, queryBySlug } from '@/utilities/queryBySlug'
 
 export const revalidate = 3600
 
@@ -43,7 +43,7 @@ export default async function Post({ params: paramsPromise }: Args) {
   if (!post) return <PayloadRedirects url={url} />
 
   return (
-    <article className="pt-16 pb-16 bg-white text-black">
+    <article className="pb-16 md:pb-24">
       <StructuredData
         data={articleSchema(
           post,
@@ -53,7 +53,6 @@ export default async function Post({ params: paramsPromise }: Args) {
         )}
       />
       <ReadingProgressBar />
-      <ShareBar title={post.title} url={getServerSideURL() + url} />
 
       <PayloadRedirects disableNotFound url={url} />
 
@@ -61,29 +60,29 @@ export default async function Post({ params: paramsPromise }: Args) {
 
       <PostHero post={post} />
 
-      <div className="flex flex-col items-center gap-4 pt-8">
-        <div className="container">
-          <RichText
-            className="max-w-[48rem] mx-auto drop-cap-article"
-            data={post.content}
-            enableGutter={false}
-          />
+      <div className="container mt-12 md:mt-16">
+        <RichText
+          className="prose-lg mx-auto max-w-[68ch] break-words leading-[1.7] drop-cap-article"
+          data={post.content}
+          enableGutter={false}
+        />
 
-          {post.populatedAuthors && post.populatedAuthors.length > 0 && (
-            <>
-              <hr className="max-w-[48rem] mx-auto my-12 border-gray-200" />
-              <AuthorBio authors={post.populatedAuthors} />
-            </>
-          )}
-
-          {post.relatedPosts && post.relatedPosts.length > 0 && (
-            <RelatedPosts
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
-              docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-            />
-          )}
+        <div className="mt-12 md:mt-16">
+          <ShareBar title={post.title} url={getServerSideURL() + url} />
         </div>
+
+        {post.populatedAuthors && post.populatedAuthors.length > 0 && (
+          <div className="mt-10">
+            <AuthorBio authors={post.populatedAuthors} />
+          </div>
+        )}
       </div>
+
+      {post.relatedPosts && post.relatedPosts.length > 0 && (
+        <div className="container section-y-sm mt-12 border-t border-border md:mt-16">
+          <RelatedPosts docs={post.relatedPosts.filter((post) => typeof post === 'object')} />
+        </div>
+      )}
     </article>
   )
 }
