@@ -49,10 +49,13 @@ export async function POST(request: Request) {
     ? (rawInterest as (typeof INTERESTS)[number])
     : undefined
 
+  const organization = trim(data.organization, 200)
+  const jobTitle = trim(data.jobTitle, 150)
+
   try {
     const payload = await getPayload({ config: configPromise })
 
-    const doc = await payload.create({
+    await payload.create({
       collection: 'contact-submissions',
       data: {
         name,
@@ -60,8 +63,8 @@ export async function POST(request: Request) {
         subject: trim(data.subject, 200),
         message,
         source,
-        organization: trim(data.organization, 200),
-        jobTitle: trim(data.jobTitle, 150),
+        organization,
+        jobTitle,
         partnershipInterest,
       },
     })
@@ -74,8 +77,8 @@ export async function POST(request: Request) {
       lines: [
         `Name: ${name}`,
         `Email: ${email}`,
-        data.organization ? `Organisation: ${doc.organization}` : null,
-        data.jobTitle ? `Job title: ${doc.jobTitle}` : null,
+        organization ? `Organisation: ${organization}` : null,
+        jobTitle ? `Job title: ${jobTitle}` : null,
         partnershipInterest ? `Interest: ${partnershipInterest}` : null,
         '',
         message,

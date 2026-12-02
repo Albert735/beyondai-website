@@ -21,49 +21,38 @@ export const ArchiveBlock: React.FC<
   if (populateBy === 'collection') {
     const payload = await getPayload({ config: configPromise })
 
-    const flattenedCategories = categories?.map((category) => {
-      if (typeof category === 'object') return category.id
-      else return category
-    })
+    const categoryIds = (categories ?? []).map((category) =>
+      typeof category === 'object' ? category.id : category,
+    )
 
-    const fetchedPosts = await payload.find({
+    const { docs } = await payload.find({
       collection: 'posts',
       depth: 1,
       limit,
-      ...(flattenedCategories && flattenedCategories.length > 0
-        ? {
-            where: {
-              categories: {
-                in: flattenedCategories,
-              },
-            },
-          }
-        : {}),
+      overrideAccess: false,
+      sort: '-publishedAt',
+      ...(categoryIds.length > 0 && { where: { categories: { in: categoryIds } } }),
     })
 
-    posts = fetchedPosts.docs
+    posts = docs
   } else {
-    if (selectedDocs?.length) {
-      const filteredSelectedPosts = selectedDocs.map((post) => {
-        if (typeof post.value === 'object') return post.value
-      }) as Post[]
-
-      posts = filteredSelectedPosts
-    }
+    posts = (selectedDocs ?? []).flatMap(({ value }) => (typeof value === 'object' ? [value] : []))
   }
 
   return (
-    <div className="my-16" id={`block-${id}`}>
+    <div className="section-y-sm" id={`block-${id}`}>
       {introContent && (
-        <div className="container mb-16">
-          <RichText className="ms-0 max-w-[48rem]" data={introContent} enableGutter={false} />
+        <div className="container mb-12">
+          <RichText className="ms-0 max-w-[68ch]" data={introContent} enableGutter={false} />
         </div>
       )}
-      <div className="container grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="container grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
         {posts.map((post) => (
-          <ArticleCard key={post.id} post={post} />
+          <li key={post.id} className="min-w-0">
+            <ArticleCard post={post} />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

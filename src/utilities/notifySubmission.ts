@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { withTimeout } from './submissionGuard'
+
 export async function notifySubmission(
   payload: Payload,
   { subject, lines }: { subject: string; lines: (string | null)[] },
@@ -15,11 +17,15 @@ export async function notifySubmission(
   }
 
   try {
-    await payload.sendEmail({
-      to,
-      subject,
-      text: lines.filter((line) => line !== null).join('\n'),
-    })
+    await withTimeout(
+      payload.sendEmail({
+        to,
+        subject,
+        text: lines.filter((line) => line !== null).join('\n'),
+      }),
+      8000,
+      'SMTP sendEmail',
+    )
   } catch (error) {
     payload.logger.error({ err: error, subject }, 'Failed to send submission notification')
   }

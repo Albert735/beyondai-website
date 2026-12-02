@@ -6,30 +6,29 @@ export const CategoryFilter: React.FC<{
   categories: { title: string; slug: string }[]
   activeCategory?: string
 }> = ({ categories, activeCategory = '' }) => (
-  <div className="sticky top-16 md:top-20 z-40 bg-white/80 backdrop-blur-sm border-b border-gray-200">
-    <div className="container">
-      <div className="flex gap-2 overflow-x-auto py-3 scrollbar-hide">
-        {[{ title: 'All', slug: '' }, ...categories].map((category) => {
-          const isActive = category.slug === activeCategory
+  <nav aria-label="Filter articles by category" className="container">
+    <ul className="scrollbar-hide -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      {[{ title: 'All', slug: '' }, ...categories].map((category) => {
+        const isActive = category.slug === activeCategory
 
-          return (
+        return (
+          <li key={category.slug} className="shrink-0">
             <Link
-              key={category.slug}
               href={category.slug ? `/posts?category=${category.slug}` : '/posts'}
               scroll={false}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'px-4 py-1.5 text-sm font-medium whitespace-nowrap border transition-colors',
+                'inline-flex h-11 items-center whitespace-nowrap border px-5 text-sm font-medium transition-colors duration-200',
                 isActive
-                  ? 'bg-primary text-primary-foreground border-primary'
-                  : 'text-gray-500 hover:text-black border-gray-200',
+                  ? 'border-foreground bg-foreground text-background'
+                  : 'border-border text-foreground hover:border-foreground',
               )}
             >
               {category.title}
             </Link>
-          )
-        })}
-      </div>
-    </div>
-  </div>
+          </li>
+        )
+      })}
+    </ul>
+  </nav>
 )

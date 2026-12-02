@@ -1,16 +1,12 @@
-'use client'
-
-import { cn } from '@/utilities/ui'
-import useClickableCard from '@/utilities/useClickableCard'
 import Link from 'next/link'
 import React from 'react'
 
 import type { Category, Media as MediaType, Post } from '@/payload-types'
 
 import { Media } from '@/components/Media'
-import { getCategoryColor } from '@/utilities/getCategoryColor'
+import { MediaPlaceholder } from '@/components/MediaPlaceholder'
 import { getReadingTime } from '@/utilities/getReadingTime'
-import { formatDateTime } from '@/utilities/formatDateTime'
+import { cn } from '@/utilities/ui'
 
 export type ArticleCardPost = {
   title: string
@@ -23,89 +19,131 @@ export type ArticleCardPost = {
   content?: Post['content']
 }
 
-export const ArticleCard: React.FC<{
-  post: ArticleCardPost
-  variant?: 'default' | 'large'
-  className?: string
-}> = ({ post, className }) => {
-  const { cardRef, linkRef } = useClickableCard<HTMLElement>({})
-  const { slug, categories, meta, heroImage, title, populatedAuthors, publishedAt, content } = post
-  const { description, image: metaImage } = meta || {}
-  const image = heroImage || metaImage
-  const href = `/posts/${slug}`
-  const readingTime = getReadingTime(content as Record<string, unknown> | null)
+export const formatArticleDate = (value: string) =>
+  new Date(value).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 
-  const hasCategories = categories && Array.isArray(categories) && categories.length > 0
-  const firstCategory = hasCategories
-    ? (categories.find((c) => typeof c === 'object') as Category | undefined)
-    : undefined
-
-  const authorNames = populatedAuthors
+export const getArticleParts = (post: ArticleCardPost) => {
+  const image = [post.heroImage, post.meta?.image].find((m) => m && typeof m === 'object')
+  const firstCategory = post.categories?.find((c): c is Category => typeof c === 'object')
+  const authorNames = post.populatedAuthors
     ?.map((a) => a.name)
     .filter(Boolean)
     .join(', ')
+  const readingTime = getReadingTime(post.content as Record<string, unknown> | null)
+  return {
+    image: image && typeof image === 'object' ? image : null,
+    firstCategory,
+    authorNames,
+    readingTime,
+    description: post.meta?.description,
+    href: `/posts/${post.slug}`,
+  }
+}
+
+const ArticleMeta: React.FC<{
+  publishedAt?: string | null
+  readingTime: number
+  authorNames?: string
+}> = ({ publishedAt, readingTime, authorNames }) => (
+  <div className="space-y-1">
+    <p className="dateline text-muted-foreground">
+      {publishedAt && (
+        <>
+          <time dateTime={publishedAt}>{formatArticleDate(publishedAt)}</time>
+          {' · '}
+        </>
+      )}
+      {readingTime} min read
+    </p>
+    {authorNames && <p className="text-sm text-foreground break-words">{authorNames}</p>}
+  </div>
+)
+
+export const ArticleCard: React.FC<{
+  post: ArticleCardPost
+  className?: string
+}> = ({ post, className }) => {
+  const { image, firstCategory, authorNames, readingTime, description, href } =
+    getArticleParts(post)
 
   return (
     <article
-      ref={cardRef}
       className={cn(
-        'group overflow-hidden bg-white hover:cursor-pointer',
-        'transition-all duration-300 ease-out',
-        'flex flex-col md:flex-row',
-        'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:[animation-duration:600ms] motion-safe:[animation-fill-mode:both]',
+        'group relative flex h-full min-w-0 flex-col border border-border bg-card transition-colors duration-200 hover:border-foreground/40',
         className,
       )}
     >
-      <div className="relative overflow-hidden md:w-[45%] aspect-[16/10] md:aspect-auto md:min-h-[280px] shrink-0">
-        {image && typeof image !== 'string' && typeof image !== 'number' ? (
-          <div className="relative w-full h-full transition-transform duration-500 ease-out group-hover:scale-105">
-            <Media
-              resource={image}
-              fill
-              imgClassName="object-cover"
-              size="50vw"
-            />
-          </div>
+      <div className="media-frame media-zoom relative aspect-[3/2] shrink-0">
+        {image ? (
+          <Media
+            resource={image}
+            fill
+            imgClassName="object-cover"
+            size="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw"
+          />
         ) : (
-          <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400">
-            No image
-          </div>
+          <MediaPlaceholder label={firstCategory?.title || 'Beyond AI'} />
         )}
       </div>
 
-      <div className="p-5 md:p-8 md:w-[55%] flex flex-col justify-center">
-        {firstCategory && (
-          <span
-            className={cn(
-              'inline-block self-start px-2.5 py-1 text-xs font-medium text-white mb-3',
-              getCategoryColor(firstCategory.slug || ''),
-            )}
-          >
-            {firstCategory.title}
-          </span>
-        )}
-        {title && (
-          <h3 className="font-bold text-xl md:text-2xl line-clamp-3 text-black">
-            <Link className="hover:underline" href={href} ref={linkRef}>
-              {title}
-            </Link>
-          </h3>
-        )}
+      <div className="flex flex-1 flex-col gap-3 p-5 md:p-6">
+        {firstCategory && <p className="eyebrow">{firstCategory.title}</p>}
+        <h3 className="text-title break-words text-foreground">
+          <Link href={href} className="stretched-link">
+            {post.title}
+          </Link>
+        </h3>
         {description && (
-          <p className="text-gray-500 text-sm md:text-base line-clamp-2 mt-3 text-justify hyphens-auto">{description}</p>
+          <p className="line-clamp-3 text-[0.9375rem] leading-relaxed text-muted-foreground">
+            {description}
+          </p>
         )}
-        <div className="flex items-center gap-3 text-xs text-gray-400 mt-4 flex-wrap">
-          {authorNames && <span>{authorNames}</span>}
-          {publishedAt && (
-            <>
-              {authorNames && <span className="opacity-40">|</span>}
-              <time dateTime={publishedAt}>{formatDateTime(publishedAt)}</time>
-            </>
-          )}
-          <span className="opacity-40">|</span>
-          <span>{readingTime} min read</span>
+        <div className="mt-auto pt-3">
+          <ArticleMeta
+            publishedAt={post.publishedAt}
+            readingTime={readingTime}
+            authorNames={authorNames}
+          />
         </div>
       </div>
+    </article>
+  )
+}
+
+export const ArticleEntry: React.FC<{ post: ArticleCardPost; className?: string }> = ({
+  post,
+  className,
+}) => {
+  const { firstCategory, authorNames, readingTime, description, href } = getArticleParts(post)
+
+  return (
+    <article className={cn('group relative flex h-full min-w-0 flex-col', className)}>
+      <p className="dateline text-muted-foreground">
+        {post.publishedAt && (
+          <time dateTime={post.publishedAt}>{formatArticleDate(post.publishedAt)}</time>
+        )}
+        {firstCategory && <> · {firstCategory.title}</>}
+      </p>
+      <h3 className="mt-4 text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] leading-[1.2] break-words text-foreground">
+        <Link href={href} className="stretched-link decoration-1 underline-offset-4 group-hover:underline">
+          {post.title}
+        </Link>
+      </h3>
+      {description && (
+        <p className="mt-4 line-clamp-4 text-[0.9375rem] leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+      )}
+      <p className="mt-auto pt-5 text-sm text-foreground">
+        {authorNames && <span className="font-medium">{authorNames}</span>}
+        {authorNames && <span className="text-muted-foreground"> · </span>}
+        <span className="text-muted-foreground">{readingTime} min read</span>
+      </p>
     </article>
   )
 }

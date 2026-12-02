@@ -1,25 +1,14 @@
 import React from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/Icon'
 
 import type { SponsorshipTiersBlock as SponsorshipTiersBlockType } from '@/payload-types'
+import { Section, toneFromBackground } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
+import { ButtonLink } from '@/components/ButtonLink'
 import { Reveal } from '@/components/Reveal'
+import { cn } from '@/utilities/ui'
 
 type Props = SponsorshipTiersBlockType & { disableInnerContainer?: boolean }
-
-const backgroundClassMap: Record<string, string> = {
-  primary: 'bg-primary',
-  white: 'bg-white',
-  secondary: 'bg-secondary',
-  dark: 'bg-dark',
-}
-
-const tierDotColor: Record<string, string> = {
-  platinum: '#C9CDD2',
-  gold: '#C8A24B',
-  silver: '#A8AEB4',
-  bronze: '#B87333',
-}
 
 function splitAmount(amount?: string | null): { prefix?: string; value?: string } {
   if (!amount) return {}
@@ -40,127 +29,82 @@ export const SponsorshipTiersBlock: React.FC<Props> = ({
 }) => {
   if (!tiers || tiers.length === 0) return null
 
-  const bg = backgroundClassMap[background ?? 'white']
-  const onColored = background === 'primary' || background === 'dark'
-
-  const descriptionColor = onColored ? 'text-primary-foreground/70' : 'text-muted-foreground'
-  const checkColor = onColored ? 'text-primary-foreground' : 'text-primary-deep'
-
   return (
-    <section className={`mt-16 py-20 md:py-24 ${bg}`}>
-      <div className="container">
-        <SectionHeader
-          eyebrow={eyebrow}
-          heading={heading}
-          subheading={subheading}
-          onColored={onColored}
-          className="mb-12 max-w-2xl"
-        />
+    <Section tone={toneFromBackground(background)}>
+      <SectionHeader eyebrow={eyebrow} heading={heading} subheading={subheading} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {tiers.map((tier, i) => {
-            const featured = Boolean(tier.highlighted)
-            const dot = tierDotColor[(tier.name ?? '').toLowerCase()] ?? 'var(--primary-deep)'
-            const { prefix, value } = splitAmount(tier.amount)
+      <ul className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
+        {tiers.map((tier, i) => {
+          const featured = Boolean(tier.highlighted)
+          const { prefix, value } = splitAmount(tier.amount)
 
-            const cardBorder = featured
-              ? 'border-2 border-primary-deep shadow-[0_16px_40px_-12px_rgba(0,0,0,0.18)]'
-              : onColored
-                ? 'border border-primary-foreground/15'
-                : 'border border-border'
-            const surface = onColored ? 'bg-primary-foreground/5' : 'bg-white'
-            const headingColor = onColored ? 'text-primary-foreground' : 'text-foreground'
-
-            return (
-              <Reveal key={i} delay={i * 70} className="h-full">
-                <div className={`relative flex h-full flex-col p-8 ${surface} ${cardBorder}`}>
-                  {featured && (
-                    <span className="absolute -top-3 left-8 bg-primary-deep px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary-foreground">
-                      Flagship
-                    </span>
-                  )}
-
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: dot }}
-                    />
-                    <h3
-                      className={`text-sm font-bold uppercase tracking-widest ${headingColor}`}
-                    >
-                      {tier.name}
-                    </h3>
-                  </div>
+          return (
+            <Reveal as="li" key={i} delay={i * 60} className="h-full">
+              <div
+                className={cn(
+                  'flex h-full flex-col bg-background',
+                  featured && 'border border-foreground',
+                )}
+              >
+                {featured && (
+                  <p className="dateline bg-primary px-4 py-2 text-primary-foreground">Flagship</p>
+                )}
+                <div className="flex flex-1 flex-col p-7 md:p-8">
+                  <h3 className="text-title text-foreground">{tier.name}</h3>
 
                   {(prefix || value) && (
-                    <p className={`mt-5 flex items-baseline gap-1.5 ${headingColor}`}>
-                      {prefix && (
-                        <span className={`text-xs font-semibold uppercase tracking-widest ${descriptionColor}`}>
-                          {prefix}
-                        </span>
-                      )}
+                    <p className="mt-5 flex items-baseline gap-2 text-foreground">
+                      {prefix && <span className="dateline text-muted-foreground">{prefix}</span>}
                       {value && (
-                        <span className="text-price font-bold tracking-tight tabular-nums">
+                        <span className="font-heading text-price font-semibold tracking-[-0.02em] tabular-nums">
                           {value}
                         </span>
                       )}
                     </p>
                   )}
 
-                  <a
-                    href={FORM_HREF}
-                    className={`mt-6 inline-flex items-center justify-center px-5 py-3 text-xs font-semibold uppercase tracking-widest transition-all ${
-                      featured
-                        ? 'bg-primary text-primary-foreground hover:brightness-110'
-                        : onColored
-                          ? 'border border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10'
-                          : 'border border-primary-deep text-primary-deep hover:bg-primary/10'
-                    }`}
-                  >
-                    Talk to us
-                  </a>
-
                   {tier.features && tier.features.length > 0 && (
-                    <ul
-                      className={`mt-7 space-y-3.5 border-t pt-7 ${
-                        onColored ? 'border-primary-foreground/15' : 'border-border'
-                      }`}
-                    >
+                    <ul className="mt-6 flex-1 space-y-3 border-t border-border pt-6">
                       {tier.features.map((f, j) => (
                         <li
                           key={j}
-                          className={`flex items-start gap-2.5 text-sm leading-relaxed ${descriptionColor}`}
+                          className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-muted-foreground"
                         >
-                          <Check className={`mt-0.5 h-4 w-4 shrink-0 ${checkColor}`} aria-hidden="true" />
+                          <Check
+                            className="mt-0.5 size-4 shrink-0 text-foreground"
+                            aria-hidden="true"
+                          />
                           <span>{f.feature}</span>
                         </li>
                       ))}
                     </ul>
                   )}
-                </div>
-              </Reveal>
-            )
-          })}
-        </div>
 
-        {footnote && (
-          <Reveal delay={100}>
-            <div className={`mt-10 max-w-3xl text-sm leading-relaxed ${descriptionColor}`}>
-              <p>{footnote}</p>
-              <a
-                href={FORM_HREF}
-                className={`mt-3 inline-flex items-center gap-1.5 font-medium ${
-                  onColored ? 'text-primary-foreground' : 'text-primary-deep'
-                } hover:underline underline-offset-4`}
-              >
-                Need a custom package? Talk to us
-                <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          </Reveal>
-        )}
-      </div>
-    </section>
+                  <ButtonLink
+                    href={FORM_HREF}
+                    variant={featured ? 'default' : 'outline'}
+                    className="mt-8 w-full"
+                  >
+                    Talk to us
+                    <span className="sr-only"> about {tier.name}</span>
+                  </ButtonLink>
+                </div>
+              </div>
+            </Reveal>
+          )
+        })}
+      </ul>
+
+      {footnote && (
+        <Reveal delay={100} className="mt-6">
+          <div className="flex flex-col gap-4 bg-background p-7 md:flex-row md:items-center md:justify-between md:p-8">
+            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{footnote}</p>
+            <ButtonLink href={FORM_HREF} variant="outline" arrow className="shrink-0">
+              Need a custom package? Talk to us
+            </ButtonLink>
+          </div>
+        </Reveal>
+      )}
+    </Section>
   )
 }

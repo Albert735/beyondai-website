@@ -1,33 +1,32 @@
 'use client'
-import { Button } from '@/components/ui/button'
-import { CopyIcon } from '@payloadcms/ui/icons/Copy'
+import { Check, Copy } from '@/components/Icon'
 import { useState } from 'react'
 
 export function CopyButton({ code }: { code: string }) {
-  const [text, setText] = useState('Copy')
+  const [copied, setCopied] = useState(false)
 
-  function updateCopyStatus() {
-    if (text === 'Copy') {
-      setText(() => 'Copied!')
-      setTimeout(() => {
-        setText(() => 'Copy')
-      }, 1000)
-    }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {}
   }
 
   return (
-    <div className="flex justify-end align-middle">
-      <Button
-        className="flex gap-1"
-        variant={'secondary'}
-        onClick={async () => {
-          await navigator.clipboard.writeText(code)
-          updateCopyStatus()
-        }}
-      >
-        <p>{text}</p>
-        <CopyIcon />
-      </Button>
-    </div>
+    <button
+      type="button"
+      onClick={copy}
+      aria-live="polite"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-4 text-sm font-medium text-foreground transition-colors hover:bg-foreground/10"
+    >
+      {copied ? (
+        <Check aria-hidden="true" className="size-4" />
+      ) : (
+        <Copy aria-hidden="true" className="size-4" />
+      )}
+      <span>{copied ? 'Copied' : 'Copy'}</span>
+      <span className="sr-only"> code</span>
+    </button>
   )
 }

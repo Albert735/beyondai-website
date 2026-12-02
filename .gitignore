@@ -24,3 +24,5 @@ node_modules/
 CLAUDE.md
 # TypeScript incremental build cache — a build artifact, not source.
 tsconfig.tsbuildinfo
+
+.playwright-mcp/

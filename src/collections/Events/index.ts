@@ -10,7 +10,8 @@ import {
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { slugField } from 'payload'
-import { revalidateEvent, revalidateDeleteEvent } from './hooks/revalidateEvent'
+import { revalidateRoutedDoc } from '../../hooks/revalidate'
+import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { syncEventStatus } from './hooks/syncEventStatus'
 
 import { LUMA_HOSTNAMES, validateHostedUrlField } from '@/fields/validateUrlField'
@@ -50,6 +51,12 @@ const peopleArray = (name: 'hosts' | 'speakers', label: string): Field => ({
   ],
 })
 
+const eventRevalidation = revalidateRoutedDoc({
+  toPath: (slug) => `/events/${slug}`,
+  paths: ['/events', '/'],
+  tags: ['events', 'events-sitemap'],
+})
+
 export const Events: CollectionConfig<'events'> = {
   slug: 'events',
   access: {
@@ -64,6 +71,11 @@ export const Events: CollectionConfig<'events'> = {
   },
   admin: {
     defaultColumns: ['title', 'date', 'eventStatus', 'updatedAt'],
+    livePreview: {
+      url: ({ data, req }) => generatePreviewPath({ slug: data?.slug, collection: 'events', req }),
+    },
+    preview: (data, { req }) =>
+      generatePreviewPath({ slug: data?.slug as string, collection: 'events', req }),
     useAsTitle: 'title',
   },
   fields: [
@@ -290,8 +302,8 @@ export const Events: CollectionConfig<'events'> = {
   ],
   hooks: {
     beforeChange: [syncEventStatus],
-    afterChange: [revalidateEvent],
-    afterDelete: [revalidateDeleteEvent],
+    afterChange: [eventRevalidation.afterChange],
+    afterDelete: [eventRevalidation.afterDelete],
   },
   versions: {
     drafts: {

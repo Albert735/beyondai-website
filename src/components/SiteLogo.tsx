@@ -1,5 +1,7 @@
 import React, { type CSSProperties } from 'react'
 
+import { cn } from '@/utilities/ui'
+
 interface SiteLogoProps {
   src?: string | null
   alt?: string
@@ -19,19 +21,37 @@ export const SiteLogo: React.FC<SiteLogoProps> = ({
   loading = 'lazy',
   fetchPriority = 'low',
 }) => {
-  const resolvedSrc = src || '/logo.png'
-  const logoHeight = height ?? 56
+  if (!src) {
+    return (
+      <span className={cn('inline-flex items-center gap-2.5', className)}>
+        <img
+          src="/emblem.webp"
+          alt=""
+          width={40}
+          height={40}
+          className="size-9 md:size-10"
+          loading={loading}
+          fetchPriority={fetchPriority}
+          decoding="async"
+        />
+        <span className="font-heading text-[1.3rem] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap">
+          {alt}
+        </span>
+      </span>
+    )
+  }
 
+  const logoHeight = height ?? 56
   const style = { '--logo-h': `${logoHeight}px` } as CSSProperties
 
   return (
     <img
-      src={resolvedSrc}
+      src={src}
       alt={alt}
       width={Math.round(logoHeight * LOGO_ASPECT_RATIO)}
       height={logoHeight}
       style={style}
-      className={`site-logo ${className}`.trim()}
+      className={cn('site-logo', className)}
       loading={loading}
       fetchPriority={fetchPriority}
       decoding="async"

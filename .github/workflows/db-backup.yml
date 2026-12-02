@@ -1,0 +1,50 @@
+name: Database Backup
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  backup:
+    name: Dump production database to S3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Dump and upload
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.BACKUP_AWS_REGION }}
+        run: |
+          set -euo pipefail
+          for name in DATABASE_URL BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Backup secret for $name is not set; no backup was taken."
+              exit 1
+            fi
+          done
+
+          key="beyond-ai/$(date -u +%Y/%m/%d)/beyond-ai-$(date -u +%Y%m%dT%H%M%SZ).dump"
+
+          docker run --rm -e DATABASE_URL postgres:18 \
+            sh -c 'pg_dump --format=custom --no-owner --no-privileges "$DATABASE_URL"' \
+            > backup.dump
+
+          size=$(stat -c %s backup.dump)
+          if [ "$size" -lt 100000 ]; then
+            echo "::error::Dump is only $size bytes; refusing to upload a likely-empty backup."
+            exit 1
+          fi
+
+          aws s3 cp backup.dump "s3://$BUCKET/$key" --sse AES256 --only-show-errors
+          rm -f backup.dump
+          echo "Uploaded $size bytes to s3://<backup-bucket>/$key"
