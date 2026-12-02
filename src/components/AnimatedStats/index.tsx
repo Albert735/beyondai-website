@@ -2,9 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-interface Stat {
-  value: number
+import { cn } from '@/utilities/ui'
+
+export type StatItem = {
+  value?: number
+  prefix?: string
   suffix?: string
+  grouped?: boolean
+  text?: string
   label: string
 }
 
@@ -12,68 +17,98 @@ function easeOutQuart(t: number): number {
   return 1 - Math.pow(1 - t, 4)
 }
 
-function AnimatedNumber({ value, suffix = '+' }: { value: number; suffix?: string }) {
-  const [display, setDisplay] = useState(0)
+function AnimatedNumber({
+  value,
+  prefix = '',
+  suffix = '',
+  grouped = true,
+}: {
+  value: number
+  prefix?: string
+  suffix?: string
+  grouped?: boolean
+}) {
+  const [display, setDisplay] = useState(value)
   const ref = useRef<HTMLSpanElement>(null)
-  const hasAnimated = useRef(false)
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let frame = 0
+    let started = false
+    setDisplay(0)
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasAnimated.current) {
-          hasAnimated.current = true
-          const duration = 2000
-          const start = performance.now()
-
-          function tick(now: number) {
-            const elapsed = now - start
-            const progress = Math.min(elapsed / duration, 1)
-            const eased = easeOutQuart(progress)
-            setDisplay(Math.round(eased * value))
-
-            if (progress < 1) {
-              requestAnimationFrame(tick)
-            }
-          }
-
-          requestAnimationFrame(tick)
+        if (!entry.isIntersecting || started) return
+        started = true
+        observer.disconnect()
+        const start = performance.now()
+        const tick = (now: number) => {
+          const progress = Math.min((now - start) / 1600, 1)
+          setDisplay(Math.round(easeOutQuart(progress) * value))
+          if (progress < 1) frame = requestAnimationFrame(tick)
         }
+        frame = requestAnimationFrame(tick)
       },
       { threshold: 0.3 },
     )
 
     observer.observe(el)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [value])
 
   return (
     <span ref={ref}>
-      {display}
+      {prefix}
+      {display.toLocaleString('en-US', { useGrouping: grouped })}
       {suffix}
     </span>
   )
 }
 
-export const AnimatedStats: React.FC<{ stats: Stat[]; className?: string; labelClassName?: string }> = ({ stats, className, labelClassName }) => {
+const MD_COLS: Record<number, string> = {
+  1: 'md:grid-cols-1',
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-4',
+}
+
+export const StatsGrid: React.FC<{
+  stats: StatItem[]
+  labelClassName?: string
+}> = ({ stats, labelClassName }) => {
+  const cols = stats.length > 4 ? 3 : Math.max(stats.length, 1)
+
   return (
-    <section className={className ?? 'border-y border-primary/10'}>
-      <div className="container py-16 md:py-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-          {stats.map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary-deep mb-2">
-                <AnimatedNumber value={stat.value} suffix={stat.suffix ?? '+'} />
-              </div>
-              <div className={labelClassName ?? 'text-sm uppercase tracking-widest text-muted-foreground'}>
-                {stat.label}
-              </div>
-            </div>
-          ))}
+    <dl className={cn('grid grid-cols-2 gap-x-6 gap-y-12', MD_COLS[cols])}>
+      {stats.map((stat, i) => (
+        <div
+          key={`${stat.label}-${i}`}
+          className={cn(
+            'flex flex-col-reverse justify-end',
+            i % cols !== 0 && 'md:border-l md:border-border md:pl-8',
+          )}
+        >
+          <dt className={cn('mt-3 eyebrow', labelClassName)}>{stat.label}</dt>
+          <dd className="font-heading text-[clamp(2.75rem,2rem+3vw,4.5rem)] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
+            {typeof stat.value === 'number' ? (
+              <AnimatedNumber
+                value={stat.value}
+                prefix={stat.prefix}
+                suffix={stat.suffix}
+                grouped={stat.grouped}
+              />
+            ) : (
+              stat.text
+            )}
+          </dd>
         </div>
-      </div>
-    </section>
+      ))}
+    </dl>
   )
 }

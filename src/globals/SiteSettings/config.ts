@@ -1,6 +1,6 @@
 import type { Field, GlobalConfig } from 'payload'
 
-import { revalidateSiteSettings } from './hooks/revalidateSiteSettings'
+import { revalidateGlobal } from '../../hooks/revalidate'
 
 const COLOR_VALUE_PATTERN = /^(oklch|hsl|hsla|rgb|rgba|lab|lch|color)\(.+\)$|^#[0-9a-fA-F]{3,8}$/
 
@@ -26,7 +26,12 @@ export const SiteSettings: GlobalConfig = {
     read: () => true,
   },
   hooks: {
-    afterChange: [revalidateSiteSettings],
+    afterChange: [
+      revalidateGlobal({
+        paths: [{ path: '/', type: 'layout' }],
+        tags: ['global_site-settings'],
+      }),
+    ],
   },
   fields: [
     {
@@ -108,6 +113,7 @@ export const SiteSettings: GlobalConfig = {
                   name: 'colors',
                   type: 'group',
                   label: 'Colors',
+                  admin: { hidden: true },
                   fields: [
                     colorField('background', 'Background', 'oklch(100% 0 0deg)'),
                     colorField('foreground', 'Foreground', 'oklch(16.5% 0.02 260deg)'),

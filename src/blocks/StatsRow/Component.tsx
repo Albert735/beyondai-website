@@ -1,29 +1,31 @@
 import React from 'react'
 
 import type { StatsRowBlock as StatsRowBlockType } from '@/payload-types'
+import { Section } from '@/components/Section'
+import { SectionHeader } from '@/components/SectionHeader'
+import { StatsGrid, type StatItem } from '@/components/AnimatedStats'
 
 type Props = StatsRowBlockType & { disableInnerContainer?: boolean }
+
+const parseStat = (number: string, label: string): StatItem => {
+  const match = number.trim().match(/^(\D*?)(\d{1,3}(?:,\d{3})*|\d+)(\D*)$/)
+  if (!match) return { text: number, label }
+  return {
+    prefix: match[1],
+    value: Number(match[2].replace(/,/g, '')),
+    suffix: match[3],
+    grouped: match[2].includes(','),
+    label,
+  }
+}
 
 export const StatsRowBlock: React.FC<Props> = ({ heading, items }) => {
   if (!items || items.length === 0) return null
 
   return (
-    <section className="bg-white">
-      <div className="container py-16">
-        {heading && (
-          <h2 className="text-section font-bold uppercase tracking-tight leading-[1.1] mb-10 max-w-2xl">
-            {heading}
-          </h2>
-        )}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-border pt-8">
-          {items.map((item, i) => (
-            <div key={i}>
-              <p className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary-deep mb-2">{item.number}</p>
-              <p className="text-sm uppercase tracking-wider text-muted-foreground">{item.label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Section spacing="sm">
+      {heading && <SectionHeader heading={heading} className="mb-12 md:mb-16" />}
+      <StatsGrid stats={items.map((item) => parseStat(item.number, item.label))} />
+    </Section>
   )
 }

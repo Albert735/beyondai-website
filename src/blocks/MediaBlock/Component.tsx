@@ -33,9 +33,9 @@ export const MediaBlock: React.FC<Props> = (props) => {
   if (media && typeof media === 'object') caption = media.caption
 
   return (
-    <div
+    <figure
       className={cn(
-        '',
+        'm-0',
         {
           container: enableGutter,
         },
@@ -44,24 +44,24 @@ export const MediaBlock: React.FC<Props> = (props) => {
     >
       {(media || staticImage) && (
         <Media
-          imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
+          imgClassName={cn('border border-border', imgClassName)}
           resource={media}
           src={staticImage}
         />
       )}
       {caption && (
-        <div
+        <figcaption
           className={cn(
-            'mt-6',
+            'mt-3 text-sm leading-relaxed text-muted-foreground',
             {
               container: !disableInnerContainer,
             },
             captionClassName,
           )}
         >
-          <RichText data={caption} enableGutter={false} />
-        </div>
+          <RichText data={caption} enableGutter={false} enableProse={false} />
+        </figcaption>
       )}
-    </div>
+    </figure>
   )
 }

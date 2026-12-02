@@ -7,11 +7,18 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { revalidateGlobal } from '../../hooks/revalidate'
+
 export const NyansaFutures: GlobalConfig = {
   slug: 'nyansa-futures',
   label: 'Nyansa Futures Conference',
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [
+      revalidateGlobal({ paths: ['/nyansa-futures'], tags: ['global_nyansa-futures'] }),
+    ],
   },
   fields: [
     {

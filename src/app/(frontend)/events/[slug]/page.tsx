@@ -1,26 +1,29 @@
 import type { Metadata } from 'next'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
-import React, { cache } from 'react'
-import { Calendar, MapPin, Globe } from 'lucide-react'
+import React from 'react'
+import Link from 'next/link'
 import RichText from '@/components/RichText'
 import { Media } from '@/components/Media'
 import { LumaEmbed } from '@/components/LumaEmbed'
 import { Reveal } from '@/components/Reveal'
+import { ButtonLink } from '@/components/ButtonLink'
+import { MediaPlaceholder } from '@/components/MediaPlaceholder'
 import { generateMeta } from '@/utilities/generateMeta'
 
 import type { Event } from '@/payload-types'
-import { eventDate, eventDateShort, eventTime } from '@/utilities/formatEventDate'
+import {
+  eventDateCompact,
+  eventDateRange,
+  eventDateShort,
+  eventTime,
+} from '@/utilities/formatEventDate'
+import { CalendarDays, MapPin, Tag, type IconProps } from '@/components/Icon'
+import { eventTypeDescriptor, eventTypeLabel, eventVenue, isUpcoming } from '@/utilities/eventMeta'
 import { StructuredData, eventSchema } from '@/components/StructuredData'
 import { collectSlugs } from '@/utilities/staticParams'
-
-const EVENT_TYPE_LABELS: Record<string, string> = {
-  'ai-watch': 'AI Watch — Monthly Forum',
-  'nyansa-futures': 'Nyansa Futures — Conference',
-  'beyond-the-algorithm': 'Beyond the Algorithm',
-  other: 'Event',
-}
+import { decodeSlug, queryBySlug } from '@/utilities/queryBySlug'
+import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 const BREAK_KEYWORDS = [
   'break',
@@ -52,8 +55,10 @@ export async function generateStaticParams() {
 }
 
 export default async function EventPage({ params: paramsPromise }: Args) {
+  const { isEnabled: draft } = await draftMode()
   const { slug } = await paramsPromise
-  const event = await queryEventBySlug({ slug })
+  const decodedSlug = decodeSlug(slug)
+  const event = decodedSlug ? await queryBySlug('events', decodedSlug, 2) : null
 
   if (!event) {
     notFound()
@@ -63,8 +68,6 @@ export default async function EventPage({ params: paramsPromise }: Args) {
     title,
     date,
     endDate,
-    location,
-    isVirtual,
     description,
     flyerImage,
     heroImage,
@@ -74,219 +77,165 @@ export default async function EventPage({ params: paramsPromise }: Args) {
     lumaEventUrl,
     lumaEmbedUrl,
     eventType,
+    eventStatus,
   } = event
 
-  const formattedDate = eventDate(date)
-  const formattedTime = eventTime(date)
-
-  const hasHeroImage = heroImage && typeof heroImage !== 'number'
-  const hasFlyer = flyerImage && typeof flyerImage !== 'number'
+  const venue = eventVenue(event)
+  const descriptor = eventTypeDescriptor(eventType)
+  const upcoming = isUpcoming(event)
+  const cancelled = eventStatus === 'cancelled'
+  const hero = heroImage && typeof heroImage !== 'number' ? heroImage : null
+  const flyer = flyerImage && typeof flyerImage !== 'number' ? flyerImage : null
+  const visual = hero ?? flyer
 
   return (
     <article>
+      {draft && <LivePreviewListener />}
       <StructuredData data={eventSchema(event)} />
 
-      <section className="relative min-h-[var(--hero-h)] bg-dark flex items-end overflow-hidden">
-        {hasHeroImage && (
-          <>
-            <div className="absolute inset-0">
-              <Media resource={heroImage} fill imgClassName="object-cover" />
-            </div>
-            <div className="absolute inset-0 bg-linear-to-t from-dark via-dark/70 to-dark/30" />
-          </>
-        )}
-        {!hasHeroImage && (
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 60% 50% at 50% 40%, oklch(83.5% 0.16 165.7 / 0.07) 0%, transparent 70%)',
-            }}
-          />
-        )}
+      <header className="container pt-12 pb-10 md:pt-20 md:pb-14">
+        <p className="eyebrow">
+          {eventTypeLabel(eventType)}
+          {descriptor && <span className="normal-case tracking-normal"> · {descriptor}</span>}
+        </p>
+        <h1 className="mt-6 max-w-[22ch] text-hero text-balance break-words text-foreground">
+          {title}
+        </h1>
+        <p className="dateline mt-6 text-muted-foreground">
+          {eventDateRange(date, endDate)} · {eventTime(date)} (Accra)
+        </p>
+      </header>
 
-        <div className="container relative z-10 py-16 md:py-24">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 lg:items-end">
-            <div className={hasFlyer ? 'lg:col-span-8' : 'lg:col-span-12'}>
-              <div className="flex flex-wrap gap-3 mb-6">
-                <span className="px-3 py-1 text-xs font-mono uppercase tracking-wider text-primary-deep border border-primary-deep/30">
-                  {EVENT_TYPE_LABELS[eventType] || eventType}
-                </span>
-                {isVirtual && (
-                  <span className="px-3 py-1 text-xs font-mono uppercase tracking-wider text-foreground/60 border border-foreground/20">
-                    Virtual Event
-                  </span>
-                )}
-              </div>
-
-              <h1 className="text-hero text-foreground font-bold uppercase tracking-tight mb-8 max-w-4xl">
-                {title}
-              </h1>
-
-              <div className="flex flex-wrap gap-6 text-foreground/80 mb-10">
-                <span className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-primary-deep" />
-                  {formattedDate} at {formattedTime}
-                </span>
-                {endDate && (
-                  <span>
-                    &mdash;{' '}
-                    {eventDate(endDate, { weekday: false })}
-                  </span>
-                )}
-                {location && (
-                  <span className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-primary-deep" />
-                    {location}
-                  </span>
-                )}
-                {isVirtual && (
-                  <span className="flex items-center gap-2">
-                    <Globe className="w-4 h-4 text-primary-deep" />
-                    Virtual
-                  </span>
-                )}
-              </div>
-
-              {lumaEventUrl && (
-                <a
-                  href={lumaEventUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center px-7 py-3.5 bg-primary text-primary-foreground font-semibold text-sm uppercase tracking-wider hover:brightness-110 transition-all"
-                >
-                  Register to Attend
-                </a>
+      <div className="container pb-16 md:pb-24">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="min-w-0 space-y-14 md:space-y-20 lg:col-span-8">
+            <div className="media-frame relative aspect-[16/10]">
+              {visual ? (
+                <Media
+                  resource={visual}
+                  fill
+                  imgClassName={hero ? 'object-cover' : 'object-contain'}
+                  size="(min-width: 1024px) 60vw, 100vw"
+                  priority
+                />
+              ) : (
+                <MediaPlaceholder label={eventTypeLabel(eventType)} />
               )}
             </div>
 
-            {hasFlyer && (
-              <div className="lg:col-span-4">
-                <div className="border-t-2 border-primary-deep bg-dark/40 shadow-2xl">
-                  <Media resource={flyerImage} imgClassName="block h-auto w-full" />
+            {description && (
+              <div className="max-w-[68ch]">
+                <div className="prose max-w-none text-foreground">
+                  <RichText data={description} enableGutter={false} />
                 </div>
               </div>
             )}
-          </div>
-        </div>
 
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-primary/30 to-transparent" />
-      </section>
+            <PeopleList heading="Hosts" rows={hosts} />
+            <PeopleList heading="Speakers" rows={speakers} />
 
-      {description && (
-        <section className="bg-white py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                <div className="lg:col-span-4">
-                  <p className="text-sm tracking-widest uppercase text-primary-deep mb-4 font-mono">
-                    [About This Event]
-                  </p>
-                  <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight text-gray-900">
-                    What to Expect
-                  </h2>
-                  <div className="w-16 h-0.5 bg-primary mt-4" />
-                </div>
-                <div className="lg:col-span-8">
-                  <div className="bg-white prose [&_p]:text-gray-700 [&_li]:text-gray-700 [&_h2]:text-gray-900 [&_h3]:text-gray-900 max-w-none">
-                    <RichText data={description} enableGutter={false} />
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
-
-      <PeopleGrid eyebrow="[Hosts]" heading="Meet Your Hosts" rows={hosts} />
-
-      <PeopleGrid eyebrow="[Speakers]" heading="Who's Speaking" rows={speakers} />
-
-      {agenda && agenda.length > 0 && (
-        <section className="bg-white py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <p className="text-sm tracking-widest uppercase text-primary-deep mb-4 font-mono">
-                [Schedule]
-              </p>
-              <h2 className="text-section font-bold uppercase tracking-tight leading-[1.1] mb-16 text-gray-900">
-                Schedule
-              </h2>
-            </Reveal>
-
-            <div>
-              {agenda.map((item, i) => {
-                const isBreak = isBreakItem(item)
-
-                if (isBreak) {
-                  return (
-                    <Reveal key={i} delay={i * 40}>
-                      <div className="my-6">
-                        <div className="bg-gray-100 py-8 px-8 md:px-12 rounded-lg">
-                          <h3 className="text-lg md:text-xl font-bold uppercase tracking-tight text-gray-900">
-                            {item.title}
-                          </h3>
+            {agenda && agenda.length > 0 && (
+              <section aria-labelledby="schedule-heading">
+                <h2 id="schedule-heading" className="text-section">
+                  Schedule
+                </h2>
+                <ol className="mt-8 border-b border-border">
+                  {agenda.map((item, i) => {
+                    const isBreak = isBreakItem(item)
+                    return (
+                      <li
+                        key={item.id ?? i}
+                        className={
+                          isBreak
+                            ? 'border-t border-border bg-muted px-4 py-4 md:px-6'
+                            : 'grid gap-2 border-t border-border py-6 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-8'
+                        }
+                      >
+                        {!isBreak && <p className="dateline text-muted-foreground">{item.time}</p>}
+                        <div className="min-w-0">
+                          <h3 className={isBreak ? 'text-lg' : 'text-title'}>{item.title}</h3>
                           {item.description && (
-                            <p className="text-gray-500 mt-2">{item.description}</p>
-                          )}
-                        </div>
-                      </div>
-                    </Reveal>
-                  )
-                }
-
-                return (
-                  <Reveal key={i} delay={i * 40}>
-                    <div className="border-t border-gray-200 py-8 md:py-10">
-                      <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] lg:grid-cols-[220px_1fr_120px] gap-4 md:gap-8 items-start">
-                        <div className="text-sm font-mono text-gray-400">
-                          {item.time && `[ ${item.time} ]`}
-                        </div>
-
-                        <div>
-                          <h3 className="text-lg md:text-xl font-bold uppercase tracking-tight text-gray-900 mb-2">
-                            {item.title}
-                          </h3>
-                          {item.description && (
-                            <p className="text-gray-500 leading-relaxed max-w-2xl">
+                            <p className="mt-2 max-w-[60ch] leading-relaxed text-muted-foreground">
                               {item.description}
                             </p>
                           )}
                         </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </section>
+            )}
 
-                        <div className="hidden lg:block" />
-                      </div>
-                    </div>
-                  </Reveal>
+            {upcoming && lumaEmbedUrl && (
+              <section id="register" aria-labelledby="register-heading" className="scroll-mt-24">
+                <h2 id="register-heading" className="text-section">
+                  Register
+                </h2>
+                <div className="mt-8">
+                  <LumaEmbed embedUrl={lumaEmbedUrl} eventUrl={lumaEventUrl} />
+                </div>
+              </section>
+            )}
+          </div>
+
+          <aside
+            aria-label="Event details"
+            className="lg:col-span-4 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start"
+          >
+            <div className="border border-border bg-card p-6 md:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-4 bg-muted py-4 pr-4 pl-5">
+                <p>
+                  <span className="block font-semibold text-foreground">
+                    {eventDateCompact(date)}
+                  </span>
+                  <span className="block text-[0.9375rem] text-muted-foreground">
+                    {eventTime(date)} (Accra)
+                  </span>
+                </p>
+                {upcoming && !cancelled && (lumaEventUrl || lumaEmbedUrl) && (
+                  <ButtonLink href={lumaEventUrl || '#register'} arrow>
+                    Register
+                    {lumaEventUrl && <span className="sr-only"> on Luma</span>}
+                  </ButtonLink>
+                )}
+              </div>
+
+              <dl className="mt-6 grid gap-3">
+                <Fact Icon={CalendarDays} label="Date" value={eventDateRange(date, endDate)} />
+                {venue && <Fact Icon={MapPin} label="Venue" value={venue} />}
+                <Fact Icon={Tag} label="Type" value={eventTypeLabel(eventType)} />
+              </dl>
+
+              {cancelled ? (
+                <p className="mt-6 border-t border-border pt-6 font-medium text-destructive">
+                  This event has been cancelled.
+                </p>
+              ) : (
+                !upcoming && (
+                  <div className="mt-6 space-y-4 border-t border-border pt-6">
+                    <p className="text-[0.9375rem] text-muted-foreground">This event has ended.</p>
+                    <Link
+                      href="/events"
+                      className="link-underline inline-flex min-h-11 items-center"
+                    >
+                      See more events
+                    </Link>
+                  </div>
                 )
-              })}
+              )}
             </div>
-          </div>
-        </section>
-      )}
-
-      {(lumaEmbedUrl || lumaEventUrl) && (
-        <section className="bg-dark py-16 md:py-20">
-          <div className="container max-w-3xl mx-auto">
-            <Reveal>
-              <p className="text-sm tracking-widest uppercase text-primary-deep mb-4 font-mono text-center">
-                [Registration]
-              </p>
-              <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-8 text-foreground text-center">
-                Register Now
-              </h2>
-              <LumaEmbed className="text-center" embedUrl={lumaEmbedUrl} eventUrl={lumaEventUrl} />
-            </Reveal>
-          </div>
-        </section>
-      )}
+          </aside>
+        </div>
+      </div>
     </article>
   )
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug } = await paramsPromise
-  const event = await queryEventBySlug({ slug })
+  const decodedSlug = decodeSlug(slug)
+  const event = decodedSlug ? await queryBySlug('events', decodedSlug, 2) : null
 
   if (!event) return {}
 
@@ -303,31 +252,30 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   })
 }
 
-const queryEventBySlug = cache(async ({ slug }: { slug: string }) => {
-  const payload = await getPayload({ config: configPromise })
+function Fact({
+  Icon,
+  label,
+  value,
+}: {
+  Icon: React.ComponentType<IconProps>
+  label: string
+  value: string
+}) {
+  return (
+    <div className="flex items-start gap-3 text-[0.9375rem]">
+      <dt className="flex shrink-0 items-center">
+        <Icon className="mt-0.5 size-4 text-muted-foreground" />
+        <span className="sr-only">{label}</span>
+      </dt>
+      <dd className="min-w-0 break-words text-foreground">{value}</dd>
+    </div>
+  )
+}
 
-  const result = await payload.find({
-    collection: 'events',
-    limit: 1,
-    pagination: false,
-    where: {
-      slug: { equals: slug },
-    },
-    depth: 2,
-  })
-
-  return (result.docs?.[0] as Event) || null
-})
-
-const PERSON_CLIP_PATH =
-  'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)'
-
-function PeopleGrid({
-  eyebrow,
+function PeopleList({
   heading,
   rows,
 }: {
-  eyebrow: string
   heading: string
   rows?: NonNullable<Event['speakers']> | null
 }) {
@@ -337,47 +285,30 @@ function PeopleGrid({
 
   if (people.length === 0) return null
 
+  const id = `${heading.toLowerCase()}-heading`
+
   return (
-    <section className="bg-dark py-16 md:py-20">
-      <div className="container">
-        <Reveal>
-          <p className="text-sm tracking-widest uppercase text-primary-deep mb-4 font-mono">
-            {eyebrow}
-          </p>
-          <h2 className="text-section text-foreground font-bold uppercase tracking-tight leading-[1.1] mb-12">
-            {heading}
-          </h2>
-        </Reveal>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-          {people.map(({ person, role }, i) => (
-            <Reveal key={person.id} delay={i * 50}>
-              <div className="text-center group">
-                {person.photo && typeof person.photo !== 'number' ? (
-                  <div
-                    className="relative w-40 h-40 mx-auto mb-4 overflow-hidden border-2 border-transparent group-hover:border-primary-deep transition-colors"
-                    style={{ clipPath: PERSON_CLIP_PATH }}
-                  >
-                    <Media resource={person.photo} fill imgClassName="object-cover" size="160px" />
-                  </div>
-                ) : (
-                  <div
-                    className="w-40 h-40 mx-auto mb-4 bg-card flex items-center justify-center"
-                    style={{ clipPath: PERSON_CLIP_PATH }}
-                  >
-                    <span aria-hidden="true" className="text-2xl font-bold text-primary-deep/40">
-                      {person.name.charAt(0)}
-                    </span>
-                  </div>
-                )}
-                <h3 className="font-semibold text-foreground text-sm">{person.name}</h3>
-                {(role || person.title) && (
-                  <p className="text-xs text-muted-foreground mt-1">{role || person.title}</p>
-                )}
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="text-section">
+        {heading}
+      </h2>
+      <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+        {people.map(({ person, role }, i) => (
+          <Reveal key={person.id} as="li" delay={i * 50} className="min-w-0">
+            <div className="media-frame relative aspect-square">
+              {person.photo && typeof person.photo !== 'number' ? (
+                <Media resource={person.photo} fill imgClassName="object-cover" size="240px" />
+              ) : (
+                <MediaPlaceholder label={person.name.charAt(0)} />
+              )}
+            </div>
+            <h3 className="mt-4 text-lg break-words">{person.name}</h3>
+            {(role || person.title) && (
+              <p className="mt-1 text-[0.9375rem] text-muted-foreground">{role || person.title}</p>
+            )}
+          </Reveal>
+        ))}
+      </ul>
     </section>
   )
 }

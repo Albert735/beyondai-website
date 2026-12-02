@@ -1,31 +1,91 @@
 import type { Metadata } from 'next'
-import { cache } from 'react'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import {
+  AiBrain,
+  Badge,
+  Briefcase,
+  Building,
+  Check,
+  Coins,
+  Database,
+  Globe,
+  Hospital,
+  Idea,
+  Justice,
+  Language,
+  Microscope,
+  Mortarboard,
+  News,
+  Rocket,
+  Sparkles,
+  UserGroup,
+} from '@/components/Icon'
+import { Highlight } from '@/components/Highlight'
+import { cn } from '@/utilities/ui'
 import { FAQ } from '@/components/FAQ'
 import RichText from '@/components/RichText'
 import { Media } from '@/components/Media'
-import { AnimatedStats } from '@/components/AnimatedStats'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
+import { queryBySlug } from '@/utilities/queryBySlug'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { Reveal } from '@/components/Reveal'
-import configPromise from '@payload-config'
-import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
-import { draftMode } from 'next/headers'
+import { Section } from '@/components/Section'
+import { SectionHeader, Eyebrow } from '@/components/SectionHeader'
+import { CtaGroup, type CmsCta } from '@/components/ButtonLink'
+import { ConferenceHero } from '@/components/ConferenceHero'
+import { getGalleryPhotos, getUpcomingEvents } from '@/blocks/_data/cached-queries'
+import { StatBand } from '@/components/StatBand'
+import { PhotoMarquee } from '@/components/PhotoMarquee'
+import { PhotoCta } from '@/components/PhotoCta'
+import { eventDateRange } from '@/utilities/formatEventDate'
 
 import type { NyansaFuture } from '@/payload-types'
 
+const pick = <T,>(text: string, rules: [RegExp, T][], fallback: T) =>
+  rules.find(([re]) => re.test(text))?.[1] ?? fallback
+
+const audienceIcon = (text: string) =>
+  pick(
+    text.toLowerCase(),
+    [
+      [/youth|emerging/, Sparkles],
+      [/government|policymaker|regulat/, Building],
+      [/researcher|scientist/, Microscope],
+      [/founder|startup/, Rocket],
+      [/civil society|advocate/, UserGroup],
+      [/academic|student/, Mortarboard],
+      [/journalist|media/, News],
+      [/international|development/, Globe],
+      [/corporate|leader/, Briefcase],
+      [/investor|funder/, Coins],
+    ],
+    Idea,
+  )
+
+const themeIcon = (text: string) =>
+  pick(
+    text.toLowerCase(),
+    [
+      [/youth/, Sparkles],
+      [/governance|regulation/, Justice],
+      [/data|sovereign/, Database],
+      [/health|agricult/, Hospital],
+      [/accountab|ethic/, Badge],
+      [/language/, Language],
+    ],
+    AiBrain,
+  )
+
 const stats = [
-  { value: 2, suffix: '', label: 'Days' },
-  { value: 6, suffix: '+', label: 'Themes' },
-  { value: 500, suffix: '+', label: 'Attendees' },
-  { value: 10, suffix: '+', label: 'Countries' },
+  { value: '2', label: 'Days' },
+  { value: '6+', label: 'Themes' },
+  { value: '500+', label: 'Attendees' },
+  { value: '10+', label: 'Countries' },
 ]
 
 export default async function NyansaFuturesPage() {
   const data = (await getCachedGlobal('nyansa-futures', 1)()) as NyansaFuture
-  const cmsPage = await queryNyansaFuturesPage()
+  const cmsPage = await queryBySlug('pages', 'nyansa-futures')
 
   const faqItems =
     data?.faq?.map((item) => ({
@@ -36,303 +96,273 @@ export default async function NyansaFuturesPage() {
   const attendees = data?.whoShouldAttend?.split('\n').filter(Boolean) || []
   const formatBlocks = data?.format?.split('\n\n').filter(Boolean) || []
 
+  const ctas: CmsCta[] = [
+    ...(data?.attendUrl
+      ? [{ label: 'Register to attend', href: data.attendUrl, variant: 'primary' as const }]
+      : []),
+    { label: 'Become a sponsor', href: data?.sponsorUrl || '/become-a-sponsor', variant: 'outline' },
+  ]
+
+  const upcoming = await getUpcomingEvents(12)
+  const conference = upcoming.find((e) => e.eventType === 'nyansa-futures') ?? null
+  const marquee = conference
+    ? ['Nyansa Futures', eventDateRange(conference.date, conference.endDate), conference.location ?? '']
+    : []
+
+  const cmsHero = cmsPage?.hero
+  const aboutImage = data?.heroImage && typeof data.heroImage !== 'number' ? data.heroImage : null
+  const gallery = await getGalleryPhotos(30)
+  const photos = aboutImage ? [aboutImage, ...gallery.filter((m) => m.id !== aboutImage.id)] : gallery
+  const mosaic = photos.slice(0, 3)
+  const strip = photos.slice(3, 13)
+  const formatPhoto = photos[13] ?? photos[1] ?? null
+  const outcomesPhoto = photos[14] ?? photos[2] ?? null
+  const ctaPhoto = photos[15] ?? photos[0] ?? null
+
   return (
     <article>
-      {cmsPage?.hero ? (
-        <RenderHero {...cmsPage.hero} />
+      {cmsHero && cmsHero.type === 'pageHero' ? (
+        <ConferenceHero
+          eyebrow={cmsHero.eyebrow}
+          heading={cmsHero.heading}
+          headingAccent={cmsHero.headingAccent}
+          subtitle={cmsHero.subtitle}
+          ctas={cmsHero.ctas}
+          media={cmsHero.media && typeof cmsHero.media !== 'number' ? cmsHero.media : null}
+          startsAt={conference?.date}
+          marquee={marquee}
+        />
+      ) : cmsHero && cmsHero.type && cmsHero.type !== 'none' ? (
+        <RenderHero {...cmsHero} />
       ) : (
-        <section className="relative min-h-[var(--hero-h)] bg-dark flex items-center overflow-hidden">
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 60% 50% at 50% 40%, oklch(83.5% 0.16 165.7 / 0.07) 0%, transparent 70%)',
-            }}
-          />
-
-          <div className="container relative z-10 py-20 md:py-28">
-            <div className="flex flex-wrap gap-3 mb-6">
-              <span className="px-3 py-1 text-xs font-mono uppercase tracking-wider text-primary-deep border border-primary-deep/30">
-                Two-Day Hybrid Conference
-              </span>
-              <span className="px-3 py-1 text-xs font-mono uppercase tracking-wider text-foreground/60 border border-foreground/20">
-                Kigali, Rwanda
-              </span>
-            </div>
-
-            <p className="text-sm tracking-widest uppercase text-primary-deep mb-6">
-              [Flagship Conference]
-            </p>
-
-            <h1 className="text-hero text-foreground font-bold uppercase tracking-tight mb-8">
-              Africa&apos;s Premier
-              <br />
-              Conference On
-              <br />
-              <span className="text-primary-deep">AI Governance</span>
-            </h1>
-
-            {data?.subheadline && (
-              <p className="text-lg text-foreground/80 max-w-2xl mb-10 leading-relaxed text-justify hyphens-auto">
-                {data.subheadline}
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-4">
-              {data?.attendUrl && (
-                <a
-                  href={data.attendUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center px-7 py-3.5 bg-primary text-primary-foreground font-semibold text-sm uppercase tracking-wider hover:brightness-110 transition-all"
-                >
-                  Register to Attend
-                </a>
-              )}
-              <Link
-                href={data?.sponsorUrl || '/become-a-sponsor'}
-                className="inline-flex items-center px-7 py-3.5 border border-primary-deep text-primary-deep font-semibold text-sm uppercase tracking-wider hover:bg-primary/10 transition-all"
-              >
-                Become a Sponsor
-              </Link>
-            </div>
-          </div>
-
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-primary/30 to-transparent" />
-        </section>
+        <ConferenceHero
+          eyebrow="Flagship conference"
+          heading="Africa's premier conference on"
+          headingAccent="AI governance"
+          subtitle={data?.subheadline}
+          ctas={ctas}
+          startsAt={conference?.date}
+          marquee={marquee}
+        />
       )}
 
-      <AnimatedStats
-        stats={stats}
-        className="bg-white border-b border-gray-200"
-        labelClassName="text-sm uppercase tracking-widest text-gray-500"
-      />
+      <StatBand id="conference-glance" title="Conference at a glance" stats={stats} />
 
       {data?.description && (
-        <section className="bg-white py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                <div className="lg:col-span-5">
-                  {data?.heroImage && typeof data.heroImage !== 'number' ? (
-                    <div className="relative aspect-4/5 border-t-2 border-primary-deep overflow-hidden">
-                      <Media resource={data.heroImage} fill imgClassName="object-cover" />
-                    </div>
-                  ) : (
-                    <div className="relative aspect-4/5 bg-gray-100" />
-                  )}
-                </div>
-
-                <div className="lg:col-span-7">
-                  <p className="text-sm tracking-widest uppercase text-primary-deep mb-4">[About]</p>
-                  <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-4 text-gray-900">
-                    What is Nyansa Futures?
-                  </h2>
-                  <div className="w-16 h-0.5 bg-primary mb-6" />
-                  <div className="bg-white prose [&_p]:text-gray-700 [&_li]:text-gray-700 [&_h2]:text-gray-900 [&_h3]:text-gray-900">
-                    <RichText data={data.description} enableGutter={false} />
-                  </div>
-                </div>
+        <Section>
+          <Reveal>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+              <h2 className="text-hero text-balance lg:col-span-7">
+                <span className="block">What is</span>
+                <span className="block lg:pl-[1.5em]">
+                  Nyansa <Highlight>Futures?</Highlight>
+                </span>
+              </h2>
+              <div className="max-w-[60ch] text-[1.0625rem] leading-relaxed lg:col-span-5 lg:pt-4 [&_p]:mb-4 [&_p:first-of-type]:text-lead [&_p:first-of-type]:text-foreground">
+                <RichText data={data.description} enableGutter={false} enableProse={false} />
               </div>
-            </Reveal>
-          </div>
-        </section>
+            </div>
+          </Reveal>
+          {mosaic.length > 0 && (
+            <div className="mt-14 grid grid-cols-2 gap-3 md:mt-20 lg:grid-cols-12 lg:items-start lg:gap-5">
+              {mosaic.map((photo, i) => (
+                <Reveal
+                  key={photo.id}
+                  delay={i * 80}
+                  className={cn(
+                    i === 0 && 'col-span-2 lg:col-span-6',
+                    i === 1 && 'lg:col-span-3 lg:mt-24',
+                    i === 2 && 'lg:col-span-3 lg:mt-10',
+                  )}
+                >
+                  <div className={cn('media-frame relative', i === 0 ? 'aspect-[16/11]' : 'aspect-[3/4]')}>
+                    <Media
+                      resource={photo}
+                      fill
+                      imgClassName="object-cover"
+                      size={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
+                    />
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          )}
+        </Section>
       )}
 
       {data?.whyItMatters && (
-        <section className="bg-primary py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-                <div>
-                  <p className="text-sm tracking-widest uppercase text-primary-foreground mb-4">
-                    [Purpose]
-                  </p>
-                  <h2 className="text-section font-bold uppercase tracking-tight leading-[1.1] text-primary-foreground">
-                    Why It
-                    <br />
-                    Matters
-                  </h2>
-                </div>
-                <div className="border-l-2 border-foreground/30 pl-6">
-                  <div className="prose [&_p]:text-primary-foreground [&_li]:text-primary-foreground">
-                    <RichText data={data.whyItMatters} enableGutter={false} />
-                  </div>
-                </div>
+        <Section tone="ink">
+          <Reveal>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-5">
+                <Eyebrow className="mb-6">Purpose</Eyebrow>
+                <h2 className="text-hero text-balance">
+                  Why it <Highlight>matters</Highlight>
+                </h2>
               </div>
-            </Reveal>
-          </div>
-        </section>
+              <div className="text-[1.0625rem] leading-relaxed text-muted-foreground lg:col-span-7 [&_p]:mb-5 [&_p:first-of-type]:text-[clamp(1.375rem,1.1rem+1vw,1.875rem)] [&_p:first-of-type]:leading-[1.3] [&_p:first-of-type]:font-medium [&_p:first-of-type]:tracking-[-0.015em] [&_p:first-of-type]:text-foreground">
+                <RichText data={data.whyItMatters} enableGutter={false} enableProse={false} />
+              </div>
+            </div>
+          </Reveal>
+        </Section>
       )}
 
+      <PhotoMarquee photos={strip} label="Moments from past convenings" />
+
       {attendees.length > 0 && (
-        <section className="bg-dark py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <p className="text-sm tracking-widest uppercase text-primary-deep mb-4">[Audience]</p>
-              <h2 className="text-section text-foreground font-bold uppercase tracking-tight leading-[1.1] mb-12">
-                Who Should Attend
-              </h2>
-            </Reveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {attendees.map((item, i) => (
-                <Reveal key={i} delay={i * 50}>
-                  <div className="group flex items-start gap-4 p-6 bg-card border-l-2 border-transparent hover:border-primary-deep transition-all duration-300">
-                    <span className="text-primary-deep text-sm font-mono shrink-0 mt-0.5">
-                      {String(i + 1).padStart(2, '0')}
+        <Section tone="muted">
+          <SectionHeader
+            eyebrow="Audience"
+            heading="Who should attend"
+            subheading="Nyansa Futures brings the people shaping, building and living with AI into the same room."
+          />
+          <ul className="mt-12 grid grid-cols-1 gap-3 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
+            {attendees.map((item, i) => {
+              const Icon = audienceIcon(item)
+              return (
+                <Reveal key={i} as="li" delay={(i % 3) * 60}>
+                  <div className="group flex h-full items-start gap-4 border border-border bg-background p-5 transition-colors duration-200 hover:border-foreground/30 md:p-6">
+                    <span className="flex size-11 shrink-0 items-center justify-center bg-primary/15 text-foreground transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+                      <Icon className="size-5" />
                     </span>
-                    <span className="text-sm text-foreground leading-relaxed">{item.trim()}</span>
+                    <span className="pt-2.5 leading-relaxed">{item.trim()}</span>
                   </div>
                 </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
+              )
+            })}
+          </ul>
+        </Section>
       )}
 
       {data?.format && (
-        <section className="bg-white py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <p className="text-sm tracking-widest uppercase text-primary-deep mb-4">[Format]</p>
-              <h2 className="text-section font-bold uppercase tracking-tight leading-[1.1] mb-12 text-gray-900">
-                Conference Format
-              </h2>
-            </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {formatBlocks.map((block, i) => (
-                <Reveal key={i} delay={i * 100}>
-                  <div className="border-t-2 border-primary-deep pt-6">
-                    <span className="text-3xl font-bold text-primary-deep font-mono">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <p className="text-gray-700 leading-relaxed mt-3 text-justify hyphens-auto">{block.trim()}</p>
+        <Section>
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+                <SectionHeader eyebrow="Format" heading="Conference format" />
+                {formatPhoto && (
+                  <div className="media-frame relative mt-10 hidden aspect-[4/5] lg:block">
+                    <Media resource={formatPhoto} fill imgClassName="object-cover" size="40vw" />
                   </div>
-                </Reveal>
-              ))}
+                )}
+              </div>
             </div>
+            <ol className="lg:col-span-7">
+              {formatBlocks.map((block, i) => {
+                const text = block.trim()
+                const m = text.match(/^(.+?[.!?])(\s+[\s\S]*)?$/)
+                return (
+                  <Reveal key={i} as="li" delay={i * 60}>
+                    <div className="border-t border-border py-8 first:pt-0 first:border-t-0 md:py-10">
+                      {m ? (
+                        <>
+                          <p className="text-[clamp(1.25rem,1.05rem+0.8vw,1.625rem)] leading-snug font-medium tracking-[-0.015em] text-foreground">
+                            {m[1]}
+                          </p>
+                          {m[2] && (
+                            <p className="mt-3 max-w-[60ch] leading-relaxed text-muted-foreground">
+                              {m[2].trim()}
+                            </p>
+                          )}
+                        </>
+                      ) : (
+                        <p className="leading-relaxed text-muted-foreground">{text}</p>
+                      )}
+                    </div>
+                  </Reveal>
+                )
+              })}
+            </ol>
           </div>
-        </section>
+        </Section>
       )}
 
       {data?.keyThemes && data.keyThemes.length > 0 && (
-        <section className="bg-dark py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <p className="text-sm tracking-widest uppercase text-primary-deep mb-4">[Themes]</p>
-              <h2 className="text-section text-foreground font-bold uppercase tracking-tight leading-[1.1] mb-12">
-                Key Themes
-              </h2>
-            </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.keyThemes.map((item, i) => (
-                <Reveal key={i} delay={i * 80}>
-                  <div className="group relative p-8 md:p-10 bg-card border-t-2 border-transparent hover:border-primary-deep transition-all duration-300">
-                    <span
-                      aria-hidden="true"
-                      className="text-4xl font-bold text-primary-deep/40 group-hover:text-primary-deep transition-colors font-mono"
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="text-lg font-bold text-foreground mt-3 mb-2 tracking-tight">
-                      {item.theme}
-                    </h3>
-                    {item.description && (
-                      <p className="text-sm text-muted-foreground leading-relaxed text-justify hyphens-auto">
-                        {item.description}
-                      </p>
-                    )}
+        <Section tone="ink">
+          <SectionHeader eyebrow="Themes" heading="Key themes" />
+          <ul className="mt-12 grid grid-cols-1 gap-3 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
+            {data.keyThemes.map((item, i) => {
+              const Icon = themeIcon(item.theme ?? '')
+              return (
+                <Reveal key={i} as="li" delay={(i % 3) * 60}>
+                  <div className="group flex h-full min-h-64 flex-col gap-8 border border-border bg-ink-2 p-6 transition-colors duration-300 hover:border-primary md:p-8">
+                    <Icon className="size-9 text-primary transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.5} />
+                    <div className="mt-auto">
+                      <h3 className="text-title text-foreground">{item.theme}</h3>
+                      {item.description && (
+                        <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
+              )
+            })}
+          </ul>
+        </Section>
       )}
 
       {data?.expectedOutcomes && data.expectedOutcomes.length > 0 && (
-        <section className="bg-primary py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <div className="max-w-3xl">
-                <p className="text-sm tracking-widest uppercase text-primary-foreground mb-4">
-                  [Outcomes]
-                </p>
-                <h2 className="text-section font-bold uppercase tracking-tight leading-[1.1] text-primary-foreground mb-10">
-                  Expected Outcomes
-                </h2>
+        <Section tone="muted">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+                <SectionHeader
+                  eyebrow="Outcomes"
+                  heading="What the conference delivers"
+                  subheading="Every edition ends with commitments, not just conversations."
+                />
+                {outcomesPhoto && (
+                  <div className="media-frame relative mt-10 hidden aspect-[16/11] lg:block">
+                    <Media resource={outcomesPhoto} fill imgClassName="object-cover" size="40vw" />
+                  </div>
+                )}
               </div>
-            </Reveal>
-            <div className="max-w-3xl">
+            </div>
+            <ul className="grid gap-3 lg:col-span-7">
               {data.expectedOutcomes.map((item, i) => (
-                <Reveal key={i} delay={i * 80}>
-                  <div className="flex items-start gap-4 py-5 border-b border-foreground/10 last:border-b-0">
-                    <ArrowRight className="w-5 h-5 text-primary-foreground shrink-0 mt-0.5" />
-                    <p className="text-primary-foreground leading-relaxed text-justify hyphens-auto">{item.outcome}</p>
+                <Reveal key={i} as="li" delay={i * 60}>
+                  <div className="flex items-start gap-5 bg-background p-5 md:p-6">
+                    <span className="flex size-9 shrink-0 items-center justify-center bg-primary text-primary-foreground">
+                      <Check aria-hidden="true" className="size-4" strokeWidth={2.25} />
+                    </span>
+                    <p className="pt-1 text-[1.0625rem] leading-relaxed">{item.outcome}</p>
                   </div>
                 </Reveal>
               ))}
-            </div>
+            </ul>
           </div>
-        </section>
+        </Section>
       )}
 
       {faqItems.length > 0 && (
-        <section className="bg-white py-16 md:py-20">
-          <div className="container">
-            <Reveal>
-              <div className="max-w-3xl mx-auto">
-                <p className="text-sm tracking-widest uppercase text-primary-deep mb-4">[FAQ]</p>
-                <h2 className="text-lg md:text-xl font-bold uppercase tracking-tight mb-8 text-gray-900">
-                  Frequently Asked Questions
-                </h2>
-                <FAQ
-                  items={faqItems}
-                  className="[&_button>span:first-child]:text-gray-900 [&_button>span:last-child]:text-gray-500 [&>div>div>div]:text-gray-600 divide-gray-200"
-                />
-              </div>
-            </Reveal>
+        <Section>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+              <SectionHeader eyebrow="FAQ" heading="Frequently asked questions" />
+            </div>
+            <div className="lg:col-span-8">
+              <FAQ items={faqItems} />
+            </div>
           </div>
-        </section>
+        </Section>
       )}
 
-      <section className="bg-dark py-16 md:py-20">
-        <div className="container text-center max-w-2xl mx-auto">
-          <Reveal>
-            <h2 className="text-section text-foreground font-bold uppercase tracking-tight leading-[1.1] mb-4">
-              Be Part of Africa&apos;s AI Future
-            </h2>
-            <p className="text-foreground/80 mb-8 leading-relaxed">
-              Join policymakers, innovators, and thought leaders shaping responsible AI governance
-              across the continent. Register now or partner with us.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              {data?.attendUrl && (
-                <a
-                  href={data.attendUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center px-7 py-3.5 bg-primary text-primary-foreground font-semibold text-sm uppercase tracking-wider hover:brightness-110 transition-all"
-                >
-                  Register to Attend
-                </a>
-              )}
-              <Link
-                href={data?.sponsorUrl || '/become-a-sponsor'}
-                className="inline-flex items-center px-7 py-3.5 border border-primary-deep text-primary-deep font-semibold text-sm uppercase tracking-wider hover:bg-primary/10 transition-all"
-              >
-                Become a Sponsor
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <PhotoCta
+        photo={ctaPhoto}
+        heading="Be part of Africa's AI future"
+        subheading="Join policymakers, innovators, and thought leaders shaping responsible AI governance across the continent. Register now or partner with us."
+      >
+        <CtaGroup ctas={ctas} />
+      </PhotoCta>
     </article>
   )
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await queryNyansaFuturesPage()
+  const page = await queryBySlug('pages', 'nyansa-futures')
   if (page) return generateMeta({ doc: page, path: '/nyansa-futures' })
   return {
     alternates: { canonical: '/nyansa-futures' },
@@ -341,23 +371,3 @@ export async function generateMetadata(): Promise<Metadata> {
       'Nyansa Futures gathers policymakers, innovators, academics, and civil society to discuss AI governance and digital transformation in Africa.',
   }
 }
-
-const queryNyansaFuturesPage = cache(
-  async (): Promise<RequiredDataFromCollectionSlug<'pages'> | null> => {
-    const { isEnabled: draft } = await draftMode()
-    const payload = await getPayload({ config: configPromise })
-
-    const result = await payload.find({
-      collection: 'pages',
-      draft,
-      limit: 1,
-      pagination: false,
-      overrideAccess: draft,
-      where: {
-        slug: { equals: 'nyansa-futures' },
-      },
-    })
-
-    return result.docs?.[0] || null
-  },
-)

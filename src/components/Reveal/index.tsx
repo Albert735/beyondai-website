@@ -1,22 +1,25 @@
 import React from 'react'
 
+import { cn } from '@/utilities/ui'
+
 export function Reveal({
   children,
   delay = 0,
   className,
+  as: Tag = 'div',
 }: {
   children: React.ReactNode
   delay?: number
   className?: string
+  as?: 'div' | 'li'
 }) {
+  const shift = Math.min(Math.round(delay / 2), 120)
   return (
-    <div
-      className={`motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-700 motion-safe:ease-out motion-safe:[animation-fill-mode:both] ${
-        className ?? ''
-      }`}
-      style={delay ? { animationDelay: `${delay}ms` } : undefined}
+    <Tag
+      className={cn('reveal', className)}
+      style={shift ? ({ '--reveal-shift': `${shift}px` } as React.CSSProperties) : undefined}
     >
       {children}
-    </div>
+    </Tag>
   )
 }

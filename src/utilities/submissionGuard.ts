@@ -20,8 +20,8 @@ const tooManyRequests = (ip: string): boolean => {
 }
 
 const clientIp = (request: Request): string =>
-  request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
   request.headers.get('x-real-ip') ||
+  request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
   'unknown'
 
 export type GuardResult<T> = { ok: true; data: T } | { ok: false; response: NextResponse }
@@ -56,7 +56,9 @@ export async function guardSubmission<T extends { email?: unknown }>(
         response: NextResponse.json({ error: 'Submission is too large.' }, { status: 413 }),
       }
     }
-    data = JSON.parse(raw) as T
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('not an object')
+    data = parsed as T
   } catch {
     return {
       ok: false,
@@ -86,11 +88,10 @@ export const trim = (value: unknown, max: number): string | undefined => {
 }
 
 export function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms),
-    ),
-  ])
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 

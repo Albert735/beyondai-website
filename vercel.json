@@ -3,5 +3,11 @@
     "deploymentEnabled": {
       "testing": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/payload-jobs/run",
+      "schedule": "0 5 * * *"
+    }
+  ]
 }

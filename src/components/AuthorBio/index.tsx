@@ -18,24 +18,23 @@ export const AuthorBio: React.FC<{
   if (validAuthors.length === 0) return null
 
   return (
-    <div className="max-w-[48rem] mx-auto">
-      <div className="border border-gray-200 p-6">
-        <p className="text-xs uppercase tracking-wider text-gray-400 mb-4">
-          {validAuthors.length === 1 ? 'Written by' : 'Written by'}
-        </p>
-        <div className="flex flex-col gap-4">
-          {validAuthors.map((author) => (
-            <div key={author.id} className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-primary text-primary-foreground flex items-center justify-center font-bold text-lg shrink-0">
-                {getInitials(author.name!)}
-              </div>
-              <div>
-                <p className="font-bold text-lg text-black">{author.name}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <aside aria-label="About the author" className="mx-auto max-w-[68ch] border border-border p-6 md:p-8">
+      <p className="eyebrow mb-5">Written by</p>
+      <ul className="flex flex-col gap-4">
+        {validAuthors.map((author, i) => (
+          <li key={author.id ?? i} className="flex items-center gap-4">
+            <span
+              aria-hidden="true"
+              className="tone-ink flex size-14 shrink-0 items-center justify-center bg-background font-heading text-lg font-semibold text-primary"
+            >
+              {getInitials(author.name!)}
+            </span>
+            <span className="min-w-0 break-words font-heading text-xl font-semibold text-foreground">
+              {author.name}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </aside>
   )
 }

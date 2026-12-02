@@ -18,7 +18,6 @@ type NewsletterPayload = {
   email?: unknown
   firstName?: unknown
   lastName?: unknown
-  phone?: unknown
   city?: unknown
   country?: unknown
 }
@@ -47,7 +46,6 @@ export async function POST(request: Request) {
         merge_fields: {
           FNAME: trim(data.firstName, 100) || '',
           LNAME: trim(data.lastName, 100) || '',
-          PHONE: trim(data.phone, 40) || '',
           CITY: trim(data.city, 100) || '',
           COUNTRY: trim(data.country, 100) || '',
         },
@@ -59,11 +57,21 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true })
   } catch (error: unknown) {
-    const mailchimpError = error as { response?: { body?: { title?: string; detail?: string } } }
+    const mailchimpError = error as {
+      status?: number
+      response?: { body?: { title?: string; detail?: string } }
+    }
     const errorBody = mailchimpError?.response?.body
 
     if (errorBody?.title === 'Member Exists') {
       return NextResponse.json({ error: 'This email is already subscribed' }, { status: 409 })
+    }
+
+    if (mailchimpError?.status === 400) {
+      return NextResponse.json(
+        { error: 'This email address could not be subscribed. Please check it and try again.' },
+        { status: 400 },
+      )
     }
 
     console.error('Mailchimp error:', errorBody?.title || (error as Error)?.message || 'unknown')

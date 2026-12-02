@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 
 import { eventDateParts, eventDate, eventDateRange, eventTime } from '@/utilities/formatEventDate'
+import { eventVenue, isUpcoming } from '@/utilities/eventMeta'
 
 const EVENING = '2026-03-14T18:30:00.000Z'
 const originalTz = process.env.TZ
@@ -24,7 +25,7 @@ describe('event date formatting', () => {
       })
     }
 
-    expect(reference).toEqual({ month: 'MAR', day: 14, time: '6:30 PM' })
+    expect(reference).toEqual({ month: 'MAR', day: 14, time: '6:30 PM', weekday: 'Sat', year: '2026' })
   })
 
   it('does not roll the day over in a far-ahead timezone', () => {
@@ -44,9 +45,36 @@ describe('event date formatting', () => {
     expect(eventDateRange(EVENING, '2026-03-16T18:30:00.000Z')).toBe('March 14 - 16, 2026')
   })
 
+  it('collapses a range that starts and ends on the same day', () => {
+    expect(eventDateRange(EVENING, '2026-03-14T21:00:00.000Z')).toBe('March 14, 2026')
+  })
+
+  it('names both months when a same-year range crosses a month boundary', () => {
+    expect(eventDateRange('2026-11-30T10:00:00.000Z', '2026-12-02T10:00:00.000Z')).toBe(
+      'November 30 - December 2, 2026',
+    )
+  })
+
   it('shows both years when a range crosses a year boundary', () => {
     expect(eventDateRange('2026-12-30T10:00:00.000Z', '2027-01-02T10:00:00.000Z')).toBe(
       'December 30, 2026 - January 2, 2027',
     )
+  })
+})
+
+describe('event meta', () => {
+  const now = Date.parse('2026-03-01T12:00:00.000Z')
+
+  it('treats past and cancelled events as not upcoming', () => {
+    expect(isUpcoming({ date: '2026-03-05T09:00:00.000Z', eventStatus: 'upcoming' }, now)).toBe(true)
+    expect(isUpcoming({ date: '2026-02-05T09:00:00.000Z', eventStatus: 'upcoming' }, now)).toBe(false)
+    expect(isUpcoming({ date: '2026-03-05T09:00:00.000Z', eventStatus: 'cancelled' }, now)).toBe(false)
+  })
+
+  it('joins online and physical venues', () => {
+    expect(eventVenue({ isVirtual: true, location: 'Accra Digital Centre' })).toBe(
+      'Online · Accra Digital Centre',
+    )
+    expect(eventVenue({ isVirtual: false, location: null })).toBeNull()
   })
 })

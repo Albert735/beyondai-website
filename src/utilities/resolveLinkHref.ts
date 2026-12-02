@@ -16,6 +16,9 @@ type LinkLike = {
     | undefined
 } | null | undefined
 
+export const docHref = (relationTo: string, slug: string): string =>
+  relationTo === 'pages' ? (slug === 'home' ? '/' : `/${slug}`) : `/${relationTo}/${slug}`
+
 export function isSafeHref(url: string): boolean {
   const value = url.trim()
   if (!value) return false
@@ -30,9 +33,7 @@ export function resolveLinkHref(link: LinkLike): string {
 
   if (link.type === 'reference' && link.reference && typeof link.reference.value === 'object') {
     const slug = link.reference.value?.slug
-    if (!slug) return '#'
-    const prefix = link.reference.relationTo === 'pages' ? '' : `/${link.reference.relationTo}`
-    return `${prefix}/${slug}`
+    return slug ? docHref(link.reference.relationTo, slug) : '#'
   }
 
   if (link.url && isSafeHref(link.url)) return link.url

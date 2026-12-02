@@ -2,7 +2,12 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
-import { revalidateDeleteGallery, revalidateGallery } from './hooks/revalidateGallery'
+import { revalidateOnChange } from '../../hooks/revalidate'
+
+const galleryRevalidation = revalidateOnChange({
+  paths: [{ path: '/gallery', type: 'page' }],
+  tags: ['gallery-images'],
+})
 
 export const GalleryImages: CollectionConfig = {
   slug: 'gallery-images',
@@ -26,8 +31,8 @@ export const GalleryImages: CollectionConfig = {
     useAsTitle: 'caption',
   },
   hooks: {
-    afterChange: [revalidateGallery],
-    afterDelete: [revalidateDeleteGallery],
+    afterChange: [galleryRevalidation.afterChange],
+    afterDelete: [galleryRevalidation.afterDelete],
   },
   fields: [
     {

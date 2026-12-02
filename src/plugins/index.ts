@@ -4,7 +4,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { Field, Plugin } from 'payload'
-import { revalidateRedirects } from '@/hooks/revalidateRedirects'
+import { revalidateOnChange } from '@/hooks/revalidate'
 import { normalizeRedirectPath } from '@/utilities/normalizeRedirectPath'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { searchFields } from '@/search/fieldOverrides'
@@ -22,6 +22,8 @@ const generateURL: GenerateURL<Post | Page | Event> = ({ doc }) => {
 
   return doc?.slug ? `${url}/${doc.slug}` : url
 }
+
+const redirectRevalidation = revalidateOnChange({ tags: ['redirects'] })
 
 export const plugins: Plugin[] = [
   s3Storage({
@@ -67,7 +69,8 @@ export const plugins: Plugin[] = [
         }) as Field[]
       },
       hooks: {
-        afterChange: [revalidateRedirects],
+        afterChange: [redirectRevalidation.afterChange],
+        afterDelete: [redirectRevalidation.afterDelete],
       },
     },
   }),

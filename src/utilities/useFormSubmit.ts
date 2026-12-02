@@ -26,7 +26,7 @@ export function useFormSubmit(
         body: JSON.stringify(body),
       })
 
-      const data = await res.json()
+      const data: { error?: string } = await res.json().catch(() => ({}))
 
       if (!res.ok) {
         setErrorMessage(data.error || 'Something went wrong')

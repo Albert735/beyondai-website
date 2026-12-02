@@ -4,21 +4,32 @@ import React from 'react'
 import Link from 'next/link'
 import useEmblaCarousel from 'embla-carousel-react'
 import Autoplay from 'embla-carousel-autoplay'
-import { useReducedMotion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play } from '@/components/Icon'
 
 import type { Media as MediaType } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { Media } from '@/components/Media'
+import { MediaPlaceholder } from '@/components/MediaPlaceholder'
+import { CtaGroup, type CmsCta } from '@/components/ButtonLink'
+import { Eyebrow } from '@/components/SectionHeader'
+import { Highlight } from '@/components/Highlight'
 
 type EmblaApi = NonNullable<ReturnType<typeof useEmblaCarousel>[1]>
 
-export type CarouselCta = {
-  label: string
-  href: string
-  variant: 'primary' | 'outline'
-  isExternal: boolean
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+
+const subscribeReducedMotion = (onChange: () => void) => {
+  const query = window.matchMedia(REDUCED_MOTION)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
 }
+
+const useReducedMotion = () =>
+  React.useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => true,
+  )
 
 export type CarouselSlide = {
   eyebrow?: string | null
@@ -26,77 +37,87 @@ export type CarouselSlide = {
   headingAccent?: string | null
   subtitle?: string | null
   media: MediaType | null
-  ctas: CarouselCta[]
+  ctas: CmsCta[]
 }
 
-const ctaClasses = (variant: 'primary' | 'outline') =>
-  variant === 'outline'
-    ? 'inline-flex items-center px-7 py-3.5 border border-white text-white font-semibold text-sm uppercase tracking-wider hover:bg-white/10 transition-all'
-    : 'inline-flex items-center px-7 py-3.5 bg-primary text-primary-foreground font-semibold text-sm uppercase tracking-wider hover:brightness-110 transition-all'
+export type HeroMeta = {
+  label: string
+  title: string
+  href: string
+  date: string
+  venue?: string | null
+}
 
-const HeroSlide: React.FC<{ slide: CarouselSlide; first: boolean }> = ({ slide, first }) => {
+const HeroSlide: React.FC<{ slide: CarouselSlide; first: boolean; meta?: HeroMeta | null }> = ({
+  slide,
+  first,
+  meta,
+}) => {
   const { eyebrow, title, headingAccent, subtitle, media, ctas } = slide
   const Heading = first ? 'h1' : 'h2'
 
   return (
-    <section className="relative bg-dark flex items-center overflow-hidden min-h-[var(--hero-h)] pb-24 md:pb-0">
-      <div className="absolute inset-0 select-none">
-        {media ? (
-          <Media resource={media} fill imgClassName="object-cover" size="100vw" priority={first} />
-        ) : (
-          <div className="w-full h-full bg-dark" />
-        )}
-        <div className="absolute inset-0 bg-black/60" />
-      </div>
-
-      <div className="container relative z-10 py-6 md:py-8">
-        <div className="max-w-2xl">
-          {eyebrow && (
-            <p className="text-sm tracking-widest uppercase text-white/80 mb-4">{eyebrow}</p>
+    <div className="container pt-4 md:pt-6">
+      <div className="tone-ink relative isolate flex min-h-[clamp(34rem,78svh,46rem)] flex-col justify-between overflow-hidden md:min-h-[clamp(32rem,72vh,44rem)]">
+        <div className="absolute inset-0 -z-10">
+          {media ? (
+            <Media
+              resource={media}
+              fill
+              imgClassName={cn(
+                'object-cover',
+                first &&
+                  'motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-105 motion-safe:duration-1000',
+              )}
+              size="(min-width: 1376px) 1296px, 100vw"
+              priority={first}
+            />
+          ) : (
+            <MediaPlaceholder label="" />
           )}
+          <div className="absolute inset-0 bg-gradient-to-t from-[oklch(14%_0.03_264/0.92)] via-[oklch(14%_0.03_264/0.45)] to-[oklch(14%_0.03_264/0.25)] md:bg-gradient-to-r md:from-[oklch(14%_0.03_264/0.88)] md:via-[oklch(14%_0.03_264/0.5)] md:to-transparent" />
+        </div>
 
+        <div className="max-w-3xl p-6 pt-10 sm:p-10 lg:p-14">
+          <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
           {(title || headingAccent) && (
-            <Heading className="text-hero text-white font-bold tracking-tight mb-6">
+            <Heading className="text-display text-foreground">
               {title}
               {headingAccent && (
                 <>
                   {title && ' '}
-                  <span className="text-primary">{headingAccent}</span>
+                  <Highlight>{headingAccent}</Highlight>
                 </>
               )}
             </Heading>
           )}
-
           {subtitle && (
-            <p className="text-base md:text-lg text-white/85 max-w-lg mb-6 leading-relaxed text-justify hyphens-auto">
-              {subtitle}
-            </p>
+            <p className="mt-5 max-w-xl text-lead text-foreground/80 md:mt-6">{subtitle}</p>
           )}
-
-          {ctas.length > 0 && (
-            <div className="flex flex-wrap gap-4">
-              {ctas.map((cta, i) =>
-                cta.isExternal ? (
-                  <a
-                    key={i}
-                    href={cta.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={ctaClasses(cta.variant)}
-                  >
-                    {cta.label}
-                  </a>
-                ) : (
-                  <Link key={i} href={cta.href} className={ctaClasses(cta.variant)}>
-                    {cta.label}
-                  </Link>
-                ),
-              )}
-            </div>
-          )}
+          <CtaGroup ctas={ctas} className="mt-8" />
         </div>
+
+        {meta && (
+          <div className="grid grid-cols-1 gap-4 border-t border-border p-6 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end sm:gap-10 sm:p-10 lg:px-14 lg:py-8">
+            <div className="min-w-0">
+              <p className="dateline text-foreground/70">{meta.label}</p>
+              <Link
+                href={meta.href}
+                className="mt-1.5 block font-heading text-lg leading-snug font-semibold tracking-[-0.01em] text-foreground underline-offset-4 hover:underline md:text-xl"
+              >
+                {meta.title}
+              </Link>
+            </div>
+            <p className="text-[0.9375rem] leading-snug text-foreground sm:text-right">{meta.date}</p>
+            {meta.venue && (
+              <p className="text-[0.9375rem] leading-snug text-foreground sm:max-w-56 sm:text-right">
+                {meta.venue}
+              </p>
+            )}
+          </div>
+        )}
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -123,7 +144,6 @@ const SlideControls: React.FC<{
   const toggleAutoplay = React.useCallback(() => {
     const autoplay = api?.plugins()?.autoplay as { play: () => void; stop: () => void } | undefined
     if (!autoplay) return
-
     if (isPlaying) {
       autoplay.stop()
       setIsPlaying(false)
@@ -133,79 +153,93 @@ const SlideControls: React.FC<{
     }
   }, [api, isPlaying])
 
-  const arrowClasses =
-    'flex size-9 items-center justify-center bg-primary text-dark transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80'
+  const iconButton =
+    'inline-flex size-11 items-center justify-center border border-border text-foreground transition-colors duration-200 hover:border-foreground hover:bg-foreground/[0.04]'
 
   return (
-    <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-4">
-      <button
-        type="button"
-        aria-label="Previous slide"
-        onClick={() => api?.scrollPrev()}
-        className={arrowClasses}
-      >
-        <ChevronLeft className="size-5" />
-      </button>
+    <div className="container">
+      <div className="flex items-center justify-between gap-6 py-3">
+        <div className="flex items-center gap-4">
+          <p className="dateline text-foreground tabular-nums" aria-live="polite">
+            <span className="sr-only">Slide </span>
+            {String(selectedIndex + 1).padStart(2, '0')}
+            <span className="text-muted-foreground"> / {String(count).padStart(2, '0')}</span>
+          </p>
+          <div className="hidden items-center gap-1.5 sm:flex">
+            {Array.from({ length: count }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Show slide ${i + 1}`}
+                aria-current={i === selectedIndex ? 'true' : undefined}
+                onClick={() => api?.scrollTo(i)}
+                className="group flex h-11 items-center"
+              >
+                <span
+                  className={cn(
+                    'block h-0.5 transition-all duration-500 ease-out',
+                    i === selectedIndex
+                      ? 'w-12 bg-foreground'
+                      : 'w-6 bg-foreground/20 group-hover:bg-foreground/50',
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        </div>
 
-      <div className="flex items-center gap-2" role="tablist" aria-label="Choose slide">
-        {Array.from({ length: count }).map((_, i) => (
+        <div className="flex items-center gap-2">
+          {autoplays && (
+            <button
+              type="button"
+              aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+              onClick={toggleAutoplay}
+              className={iconButton}
+            >
+              {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
+            </button>
+          )}
           <button
-            key={i}
             type="button"
-            role="tab"
-            aria-label={`Go to slide ${i + 1}`}
-            aria-selected={i === selectedIndex}
-            onClick={() => api?.scrollTo(i)}
-            className="group flex size-6 items-center justify-center"
+            aria-label="Previous slide"
+            onClick={() => api?.scrollPrev()}
+            className={iconButton}
           >
-            <span
-              className={cn(
-                'block h-1.5 transition-all duration-300',
-                i === selectedIndex
-                  ? 'w-8 bg-primary'
-                  : 'w-2.5 bg-foreground/40 group-hover:bg-foreground/70',
-              )}
-            />
+            <ArrowLeft className="size-4" />
           </button>
-        ))}
+          <button
+            type="button"
+            aria-label="Next slide"
+            onClick={() => api?.scrollNext()}
+            className={iconButton}
+          >
+            <ArrowRight className="size-4" />
+          </button>
+        </div>
       </div>
-
-      <button
-        type="button"
-        aria-label="Next slide"
-        onClick={() => api?.scrollNext()}
-        className={arrowClasses}
-      >
-        <ChevronRight className="size-5" />
-      </button>
-
-      {autoplays && (
-        <button
-          type="button"
-          aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-          onClick={toggleAutoplay}
-          className={arrowClasses}
-        >
-          {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
-        </button>
-      )}
     </div>
   )
 }
 
-export const HeroCarouselClient: React.FC<{ slides: CarouselSlide[] }> = ({ slides }) => {
+export const HeroCarouselClient: React.FC<{ slides: CarouselSlide[]; meta?: HeroMeta | null }> = ({
+  slides,
+  meta,
+}) => {
   const reduceMotion = useReducedMotion()
   const hasMultiple = slides.length > 1
 
   const plugins = React.useMemo(
     () =>
       hasMultiple && !reduceMotion
-        ? [Autoplay({ delay: 6000, stopOnInteraction: true, stopOnMouseEnter: true })]
+        ? [Autoplay({ delay: 7000, stopOnInteraction: true, stopOnMouseEnter: true, stopOnFocusIn: true })]
         : [],
     [hasMultiple, reduceMotion],
   )
 
-  const [emblaRef, api] = useEmblaCarousel({ loop: true, align: 'start' }, plugins)
+  const [emblaRef, api] = useEmblaCarousel(
+    { loop: true, align: 'start', duration: 32, watchDrag: hasMultiple },
+    plugins,
+  )
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowLeft') {
@@ -219,22 +253,27 @@ export const HeroCarouselClient: React.FC<{ slides: CarouselSlide[] }> = ({ slid
 
   return (
     <div
-      className="relative bg-dark"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Featured highlights"
-      onKeyDownCapture={onKeyDown}
+      className="tone-default relative"
+      {...(hasMultiple
+        ? {
+            role: 'region',
+            'aria-roledescription': 'carousel',
+            'aria-label': 'Featured highlights',
+            onKeyDownCapture: onKeyDown,
+          }
+        : {})}
     >
       <div className="overflow-hidden" ref={emblaRef}>
         <div className="flex">
           {slides.map((slide, i) => (
             <div
               key={i}
-              role="group"
-              aria-roledescription="slide"
+              {...(hasMultiple
+                ? { role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${i + 1} of ${slides.length}` }
+                : {})}
               className="min-w-0 shrink-0 grow-0 basis-full"
             >
-              <HeroSlide slide={slide} first={i === 0} />
+              <HeroSlide slide={slide} first={i === 0} meta={meta} />
             </div>
           ))}
         </div>

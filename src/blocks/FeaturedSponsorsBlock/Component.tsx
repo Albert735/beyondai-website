@@ -2,6 +2,9 @@ import React from 'react'
 
 import type { FeaturedSponsorsBlockType } from '@/payload-types'
 import { SponsorGrid } from '@/components/SponsorGrid'
+import { Section } from '@/components/Section'
+import { SectionHeader } from '@/components/SectionHeader'
+import { Reveal } from '@/components/Reveal'
 import { getFeaturedSponsors } from '@/blocks/_data/cached-queries'
 
 type Props = FeaturedSponsorsBlockType & { disableInnerContainer?: boolean }
@@ -15,18 +18,11 @@ export const FeaturedSponsorsBlockComponent: React.FC<Props> = async ({
   if (sponsors.length === 0) return null
 
   return (
-    <section className="bg-secondary">
-      <div className="container py-20">
-        {heading && (
-          <h2 className="text-section font-bold uppercase tracking-tight text-foreground text-center mb-12">
-            {heading}
-          </h2>
-        )}
-        <SponsorGrid
-          sponsors={sponsors}
-          className="border-foreground/20 [&>div]:border-foreground/20"
-        />
-      </div>
-    </section>
+    <Section tone="muted" spacing="sm">
+      <SectionHeader heading={heading} align="center" className="mb-10 md:mb-12" />
+      <Reveal>
+        <SponsorGrid sponsors={sponsors} variant="band" />
+      </Reveal>
+    </Section>
   )
 }

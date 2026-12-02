@@ -1,12 +1,9 @@
 import type React from 'react'
-import type { Page, Post } from '@/payload-types'
 
 import { getCachedRedirects } from '@/utilities/getRedirects'
 import { normalizeRedirectPath } from '@/utilities/normalizeRedirectPath'
+import { docHref } from '@/utilities/resolveLinkHref'
 import { notFound, redirect } from 'next/navigation'
-import { unstable_cache } from 'next/cache'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 
 interface Props {
   disableNotFound?: boolean
@@ -17,47 +14,14 @@ export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }
   const redirects = await getCachedRedirects()()
 
   const requestedPath = normalizeRedirectPath(url)
-  const redirectItem = redirects.find(
-    (redirect) => normalizeRedirectPath(redirect.from) === requestedPath,
-  )
+  const match = redirects.find((item) => normalizeRedirectPath(item.from) === requestedPath)
 
-  if (redirectItem) {
-    if (redirectItem.to?.url) {
-      redirect(redirectItem.to.url)
-    }
+  if (match?.to?.url) redirect(match.to.url)
 
-    let redirectUrl: string
+  const reference = match?.to?.reference
+  const slug = typeof reference?.value === 'object' ? reference.value?.slug : null
 
-    if (typeof redirectItem.to?.reference?.value === 'string') {
-      const collection = redirectItem.to?.reference?.relationTo
-      const id = redirectItem.to?.reference?.value
-
-      const document = (await unstable_cache(
-        async () => {
-          const payload = await getPayload({ config: configPromise })
-          const { docs } = await payload.find({
-            collection,
-            depth: 0,
-            where: { slug: { equals: id } },
-          })
-          return docs[0]
-        },
-        [collection, id],
-        { tags: [`${collection}_${id}`] },
-      )()) as Page | Post
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        document?.slug
-      }`
-    } else {
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        typeof redirectItem.to?.reference?.value === 'object'
-          ? redirectItem.to?.reference?.value?.slug
-          : ''
-      }`
-    }
-
-    if (redirectUrl) redirect(redirectUrl)
-  }
+  if (reference && slug) redirect(docHref(reference.relationTo, slug))
 
   if (disableNotFound) return null
 

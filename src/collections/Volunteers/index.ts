@@ -1,12 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin } from '../../access/isAdmin'
-import { anyone } from '../../access/anyone'
 
 export const Volunteers: CollectionConfig<'volunteers'> = {
   slug: 'volunteers',
   access: {
-    create: anyone,
+    create: isAdmin,
     delete: isAdmin,
     read: isAdmin,
     update: isAdmin,

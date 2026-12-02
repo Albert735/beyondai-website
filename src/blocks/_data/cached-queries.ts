@@ -5,7 +5,7 @@ import { getPayload, type Payload } from 'payload'
 import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
-import type { Event, GalleryImage, Post, Sponsor } from '@/payload-types'
+import type { Event, GalleryImage, Media, Post, Sponsor } from '@/payload-types'
 
 export const CACHE_TTL_SECONDS = 3600
 
@@ -82,3 +82,13 @@ export const getGalleryImages = cache((limit: number = 100) =>
     depth: 2,
   }),
 )
+
+export const getGalleryPhotos = async (limit = 30): Promise<Media[]> =>
+  (await getGalleryImages(limit))
+    .map((g) => g.image)
+    .filter((m): m is Media => Boolean(m) && typeof m === 'object')
+
+export const getNextEvent = cache(async (): Promise<Event | null> => {
+  const [next] = await getUpcomingEvents(1)
+  return next ?? null
+})

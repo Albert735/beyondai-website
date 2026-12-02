@@ -1,161 +1,144 @@
 import React from 'react'
 
 import type { ProgramsGridBlock as ProgramsGridBlockType } from '@/payload-types'
+import { Section, toneFromBackground } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
 import { Reveal } from '@/components/Reveal'
 import { Media } from '@/components/Media'
+import { MediaPlaceholder } from '@/components/MediaPlaceholder'
+import { cn } from '@/utilities/ui'
 
 type Props = ProgramsGridBlockType & { disableInnerContainer?: boolean }
-
-type ProgramItem = NonNullable<ProgramsGridBlockType['items']>[number]
-
-const ShowcaseMedia: React.FC<{ image: ProgramItem['image'] }> = ({ image }) => {
-  const hasImage = image && typeof image !== 'number'
-  return (
-    <div className="relative aspect-4/3 overflow-hidden">
-      {hasImage ? (
-        <Media
-          resource={image}
-          fill
-          imgClassName="object-cover"
-          size="(min-width: 1024px) 624px, (min-width: 768px) 704px, 100vw"
-        />
-      ) : (
-        <div
-          className="absolute inset-0 flex items-center justify-center border border-primary-deep/15"
-          style={{
-            background:
-              'radial-gradient(ellipse 80% 70% at 50% 35%, oklch(82% 0.17 85 / 0.18) 0%, oklch(96.5% 0.005 260) 70%)',
-          }}
-        >
-          <span className="text-sm tracking-[0.3em] uppercase text-primary-deep font-mono">
-            Beyond AI
-          </span>
-        </div>
-      )}
-    </div>
-  )
-}
-
-const columnClassMap: Record<string, string> = {
-  '1': 'md:grid-cols-1',
-  '2': 'md:grid-cols-2',
-  '3': 'md:grid-cols-2 lg:grid-cols-3',
-  '4': 'md:grid-cols-2 lg:grid-cols-4',
-}
-
-const backgroundClassMap: Record<string, string> = {
-  primary: 'bg-primary',
-  white: 'bg-white',
-  secondary: 'bg-secondary',
-  dark: 'bg-dark',
-}
 
 export const ProgramsGridBlock: React.FC<Props> = ({
   eyebrow,
   heading,
   subheading,
-  columns = '2',
   background = 'primary',
   layout = 'grid',
   items,
 }) => {
   if (!items || items.length === 0) return null
 
-  const bg = backgroundClassMap[background ?? 'primary']
-  const isPrimary = background === 'primary'
-  const isDark = background === 'dark'
-  const onColored = isPrimary || isDark
-
-  if (layout === 'showcase') {
-    const accent = onColored ? 'text-primary-foreground/60' : 'text-primary-deep'
-    const titleColor = onColored ? 'text-primary-foreground' : 'text-foreground'
-    const descColor = onColored ? 'text-primary-foreground/70' : 'text-muted-foreground'
-    const numberColor = onColored ? 'text-primary-foreground/50' : 'text-muted-foreground'
-    const labelCls = `text-sm md:text-base font-bold ${accent}`
-
-    return (
-      <section className={`mt-16 py-20 md:py-24 ${bg}`}>
-        <div className="container">
-          <SectionHeader
-            eyebrow={eyebrow}
-            heading={heading}
-            subheading={subheading}
-            onColored={onColored}
-            className="mb-16 max-w-2xl"
-          />
-          <div className="flex flex-col gap-24 md:gap-32">
-            {items.map((item, i) => {
-              const imageLeft = i % 2 === 0
-              return (
-                <div
-                  key={i}
-                  className={`grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-16 ${
-                    imageLeft ? 'lg:[&>*:first-child]:order-2' : ''
-                  }`}
-                >
-                  <Reveal>
-                    <p
-                      className={`text-xl md:text-2xl font-normal tabular-nums ${numberColor}`}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </p>
-                    <h3
-                      className={`mt-4 md:mt-5 text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight ${titleColor}`}
-                    >
-                      {item.title}
-                    </h3>
-                    <div className="mt-8 max-w-xl">
-                      <span className={labelCls}>Description:</span>
-                      <p className={`mt-2 text-sm md:text-base leading-relaxed ${descColor}`}>
-                        {item.description}
-                      </p>
-                    </div>
-                  </Reveal>
-                  <Reveal delay={120}>
-                    <ShowcaseMedia image={item.image} />
-                  </Reveal>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  const cardBase = onColored
-    ? 'bg-primary-foreground/5 border-l-2 border-transparent hover:border-primary-foreground hover:bg-primary-foreground/10'
-    : 'bg-white border-l-2 border-transparent hover:border-primary-deep hover:bg-secondary'
-  const gridDivider = onColored ? 'bg-primary-foreground/10' : 'bg-border'
-  const headingColor = onColored ? 'text-primary-foreground' : 'text-foreground'
-  const descriptionColor = onColored ? 'text-primary-foreground/70' : 'text-muted-foreground'
+  const pair = items.length === 2 && items.every((item) => (item.description?.length ?? 0) <= 200)
+  const tone = pair && layout !== 'showcase' ? 'muted' : toneFromBackground(background)
 
   return (
-    <section className={`mt-16 py-20 md:py-24 ${bg}`}>
-      <div className="container">
-        <SectionHeader
-          eyebrow={eyebrow}
-          heading={heading}
-          subheading={subheading}
-          onColored={onColored}
-          className="mb-12 max-w-2xl"
-        />
-        <div className={`grid grid-cols-1 ${columnClassMap[columns ?? '2']} gap-px ${gridDivider}`}>
-          {items.map((item, i) => (
-            <Reveal key={i} delay={i * 60} className="h-full">
-              <div
-                className={`group relative h-full p-8 transition-colors duration-300 ${cardBase}`}
+    <Section tone={tone}>
+      {layout === 'showcase' ? (
+        <>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-16">
+            <div className="lg:col-span-7">
+              <SectionHeader eyebrow={eyebrow} heading={heading} />
+            </div>
+            {subheading && (
+              <p className="max-w-[48ch] text-lead text-muted-foreground lg:col-span-5">
+                {subheading}
+              </p>
+            )}
+          </div>
+          <ul
+            tabIndex={0}
+            aria-label={heading || 'Programs'}
+            className="scrollbar-hide -mx-4 md:-mx-8 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 md:px-8 pb-2 md:mt-16 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0"
+          >
+            {items.map((item, i) => {
+              const hasImage = item.image && typeof item.image !== 'number'
+              return (
+                <Reveal
+                  as="li"
+                  key={i}
+                  delay={i * 60}
+                  className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-auto"
+                >
+                  <div className="media-frame media-zoom relative aspect-3/4">
+                    {hasImage ? (
+                      <Media
+                        resource={item.image!}
+                        fill
+                        imgClassName="object-cover"
+                        size="(min-width: 1024px) 25vw, 78vw"
+                      />
+                    ) : (
+                      <MediaPlaceholder />
+                    )}
+                  </div>
+                  <h3 className="mt-5 text-title text-foreground">{item.title}</h3>
+                  <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </Reveal>
+              )
+            })}
+          </ul>
+        </>
+      ) : pair ? (
+        <>
+          <SectionHeader eyebrow={eyebrow} heading={heading} subheading={subheading} />
+          <ul
+            className={cn(
+              'grid grid-cols-1 gap-14 md:grid-cols-2 md:gap-16 lg:gap-24',
+              (eyebrow || heading || subheading) && 'mt-12 md:mt-16',
+            )}
+          >
+            {items.map((item, i) => (
+              <Reveal as="li" key={i} delay={i * 80}>
+                <figure>
+                  <span
+                    aria-hidden="true"
+                    className="block font-heading text-[6rem] leading-[0.7] font-bold text-primary"
+                  >
+                    &ldquo;
+                  </span>
+                  <blockquote className="mt-6 text-[clamp(1.5rem,1.15rem+1.2vw,2.125rem)] leading-[1.2] font-medium tracking-[-0.02em] text-balance text-foreground">
+                    {item.description}
+                  </blockquote>
+                  <figcaption className="mt-8">
+                    <h3 className="font-sans text-base font-semibold tracking-normal text-foreground">
+                      {item.title}
+                    </h3>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <SectionHeader eyebrow={eyebrow} heading={heading} subheading={subheading} />
+          <ol className="mt-12 border-b border-border md:mt-16">
+            {items.map((item, i) => (
+              <Reveal
+                as="li"
+                key={i}
+                delay={i * 60}
+                className={cn(
+                  'grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-border py-8 md:grid-cols-[4rem_minmax(0,5fr)_minmax(0,6fr)] md:gap-x-8 md:py-9',
+                  item.image ? 'md:items-start' : 'md:items-baseline',
+                )}
               >
-                <h3 className={`text-xl font-bold mb-3 tracking-tight ${headingColor}`}>
-                  {item.title}
-                </h3>
-                <p className={`text-sm leading-relaxed ${descriptionColor}`}>{item.description}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
+                <span aria-hidden="true" className="dateline text-muted-foreground">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  {item.image && typeof item.image !== 'number' && (
+                    <Media
+                      resource={item.image}
+                      className="mb-5 flex"
+                      imgClassName="h-14 w-auto max-w-[12rem] object-contain object-left"
+                      size="192px"
+                    />
+                  )}
+                  <h3 className="text-title text-foreground">{item.title}</h3>
+                </div>
+                <p className="col-start-2 max-w-[52ch] leading-relaxed text-muted-foreground md:col-start-3">
+                  {item.description}
+                </p>
+              </Reveal>
+            ))}
+          </ol>
+        </>
+      )}
+    </Section>
   )
 }

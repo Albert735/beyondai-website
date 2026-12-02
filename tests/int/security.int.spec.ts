@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 import { getThemeStyle } from '@/utilities/getThemeStyle'
-import { isSafeHref, resolveLinkHref } from '@/utilities/resolveLinkHref'
+import { docHref, isSafeHref, resolveLinkHref } from '@/utilities/resolveLinkHref'
 import { LUMA_HOSTNAMES, validateUrlField, validateHostedUrlField } from '@/fields/validateUrlField'
 import type { SiteSetting } from '@/payload-types'
 
@@ -9,25 +9,9 @@ const settingsWith = (colors: Record<string, string>) =>
   ({ theme: { colors } }) as unknown as SiteSetting
 
 describe('getThemeStyle', () => {
-  it('emits valid colour values', () => {
-    expect(getThemeStyle(settingsWith({ primary: '#ff0000' }))).toBe(':root { --primary: #ff0000; }')
-    expect(getThemeStyle(settingsWith({ primaryDeep: 'oklch(52% 0.15 78deg)' }))).toContain(
-      '--primary-deep: oklch(52% 0.15 78deg);',
-    )
-  })
-
-  it('drops a value that would break out of the style element', () => {
-    const css = getThemeStyle(settingsWith({ primary: 'red; } </style><script>alert(1)</script>' }))
-
-    expect(css).not.toContain('<script>')
-    expect(css).not.toContain('</style>')
-    expect(css).toBe('')
-  })
-
-  it('drops values containing CSS control characters', () => {
-    for (const bad of ['red; background: url(evil)', 'red } body {', '@import url(evil)']) {
-      expect(getThemeStyle(settingsWith({ primary: bad }))).toBe('')
-    }
+  it('ignores colour overrides so the design tokens stay authoritative', () => {
+    expect(getThemeStyle(settingsWith({ primary: '#ff0000' }))).toBe('')
+    expect(getThemeStyle(settingsWith({ primary: 'red; } </style><script>alert(1)</script>' }))).toBe('')
   })
 
   it('coerces layout numbers and ignores non-numeric input', () => {
@@ -91,5 +75,17 @@ describe('URL field validators', () => {
     expect(validateHostedUrlField(LUMA_HOSTNAMES)('https://luma.com/zd5btlea', opts)).toBe(true)
     expect(validate('https://evil.example/abc', opts)).toEqual(expect.any(String))
     expect(validate('http://lu.ma/abc', opts)).toEqual(expect.any(String))
+  })
+})
+
+describe('docHref', () => {
+  it('routes pages at the root, with home at /', () => {
+    expect(docHref('pages', 'about')).toBe('/about')
+    expect(docHref('pages', 'home')).toBe('/')
+  })
+
+  it('prefixes other collections with their slug', () => {
+    expect(docHref('posts', 'hello')).toBe('/posts/hello')
+    expect(docHref('events', 'ai-watch-12')).toBe('/events/ai-watch-12')
   })
 })

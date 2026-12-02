@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import React, { Suspense } from 'react'
 import { getGalleryImages } from '@/blocks/_data/cached-queries'
+import { PageHero } from '@/heros/PageHero'
 import { GalleryGrid } from '@/components/GalleryGrid'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
@@ -23,20 +24,19 @@ export default async function GalleryPage() {
   const events = Array.from(eventMap, ([slug, title]) => ({ slug, title }))
 
   return (
-    <article className="pt-16 pb-24">
-      <section className="container py-12">
-        <h1 className="text-section font-bold uppercase tracking-tight leading-[1.1] mb-6">
-          Gallery
-        </h1>
-        <p className="text-lg text-muted-foreground max-w-3xl text-justify hyphens-auto">
-          Relive the moments from our past events — panels, workshops, and community gatherings
-          advancing AI governance across Africa.
-        </p>
-      </section>
+    <article>
+      <PageHero
+        type="pageHero"
+        eyebrow="Gallery"
+        heading="Moments from our"
+        headingAccent="events"
+        subtitle="Relive panels, workshops, and community gatherings advancing AI governance across Africa."
+      />
 
       <Suspense>
         <GalleryGrid images={images} events={events} />
       </Suspense>
+      <div className="pb-16 md:pb-24" />
     </article>
   )
 }

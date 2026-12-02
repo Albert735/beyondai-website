@@ -36,25 +36,40 @@ export const eventDateShort = (value: string | Date): string =>
     withZone({ month: 'short', day: 'numeric', year: 'numeric' }),
   )
 
+export const eventDateCompact = (value: string | Date): string =>
+  toDate(value).toLocaleDateString(
+    'en-US',
+    withZone({ weekday: 'short', month: 'short', day: 'numeric' }),
+  )
+
+export const eventWeekday = (value: string | Date): string =>
+  toDate(value).toLocaleDateString('en-US', withZone({ weekday: 'short' }))
+
+export const eventYear = (value: string | Date): string =>
+  toDate(value).toLocaleDateString('en-US', withZone({ year: 'numeric' }))
+
 export const eventDateParts = (value: string | Date) => ({
   month: eventMonth(value),
   day: eventDay(value),
   time: eventTime(value),
+  weekday: eventWeekday(value),
+  year: eventYear(value),
 })
 
 export const eventDateRange = (start: string | Date, end?: string | Date | null): string => {
-  const year = toDate(start).toLocaleDateString('en-US', withZone({ year: 'numeric' }))
+  const year = eventYear(start)
   const startPart = toDate(start).toLocaleDateString(
     'en-US',
     withZone({ month: 'long', day: 'numeric' }),
   )
 
-  if (!end) return `${startPart}, ${year}`
+  if (!end || eventDateShort(start) === eventDateShort(end)) return `${startPart}, ${year}`
 
-  const endYear = toDate(end).toLocaleDateString('en-US', withZone({ year: 'numeric' }))
+  const endYear = eventYear(end)
+  const sameMonth = endYear === year && eventMonth(start) === eventMonth(end)
   const endPart = toDate(end).toLocaleDateString(
     'en-US',
-    withZone(endYear === year ? { day: 'numeric' } : { month: 'long', day: 'numeric' }),
+    withZone(sameMonth ? { day: 'numeric' } : { month: 'long', day: 'numeric' }),
   )
 
   return endYear === year
