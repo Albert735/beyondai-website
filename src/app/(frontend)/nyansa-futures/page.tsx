@@ -39,7 +39,6 @@ import { PhotoMarquee } from '@/components/PhotoMarquee'
 import { PhotoCta } from '@/components/PhotoCta'
 import { eventDateRange } from '@/utilities/formatEventDate'
 
-import type { NyansaFuture } from '@/payload-types'
 
 const pick = <T,>(text: string, rules: [RegExp, T][], fallback: T) =>
   rules.find(([re]) => re.test(text))?.[1] ?? fallback
@@ -84,7 +83,7 @@ const stats = [
 ]
 
 export default async function NyansaFuturesPage() {
-  const data = (await getCachedGlobal('nyansa-futures', 1)()) as NyansaFuture
+  const data = await getCachedGlobal('nyansa-futures', 1)
   const cmsPage = await queryBySlug('pages', 'nyansa-futures')
 
   const faqItems =

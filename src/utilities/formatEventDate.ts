@@ -1,4 +1,4 @@
-export const EVENT_TIME_ZONE = 'Africa/Accra'
+const EVENT_TIME_ZONE = 'Africa/Accra'
 
 const withZone = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions => ({
   ...options,
@@ -7,10 +7,10 @@ const withZone = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptio
 
 const toDate = (value: string | Date): Date => (value instanceof Date ? value : new Date(value))
 
-export const eventMonth = (value: string | Date): string =>
+const eventMonth = (value: string | Date): string =>
   toDate(value).toLocaleDateString('en-US', withZone({ month: 'short' })).toUpperCase()
 
-export const eventDay = (value: string | Date): number =>
+const eventDay = (value: string | Date): number =>
   Number(toDate(value).toLocaleDateString('en-US', withZone({ day: 'numeric' })))
 
 export const eventTime = (value: string | Date): string =>
@@ -42,7 +42,7 @@ export const eventDateCompact = (value: string | Date): string =>
     withZone({ weekday: 'short', month: 'short', day: 'numeric' }),
   )
 
-export const eventWeekday = (value: string | Date): string =>
+const eventWeekday = (value: string | Date): string =>
   toDate(value).toLocaleDateString('en-US', withZone({ weekday: 'short' }))
 
 export const eventYear = (value: string | Date): string =>

@@ -1,23 +1,6 @@
-import type { Field, GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'payload'
 
 import { revalidateGlobal } from '../../hooks/revalidate'
-
-const COLOR_VALUE_PATTERN = /^(oklch|hsl|hsla|rgb|rgba|lab|lch|color)\(.+\)$|^#[0-9a-fA-F]{3,8}$/
-
-const colorField = (name: string, label: string, defaultValue: string): Field => ({
-  name,
-  type: 'text',
-  label,
-  defaultValue,
-  admin: {
-    description: 'OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00',
-  },
-  validate: (value: unknown) => {
-    if (value == null || value === '') return true
-    if (typeof value !== 'string') return 'Color must be a string.'
-    return COLOR_VALUE_PATTERN.test(value.trim()) ? true : 'Must be a valid CSS color (oklch/hsl/rgb/hex).'
-  },
-})
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -102,43 +85,13 @@ export const SiteSettings: GlobalConfig = {
         },
         {
           label: 'Theme',
-          description: 'Colors and layout tokens. Changes apply site-wide.',
+          description: 'Layout tokens. Changes apply site-wide.',
           fields: [
             {
               name: 'theme',
               type: 'group',
               label: false,
               fields: [
-                {
-                  name: 'colors',
-                  type: 'group',
-                  label: 'Colors',
-                  admin: { hidden: true },
-                  fields: [
-                    colorField('background', 'Background', 'oklch(100% 0 0deg)'),
-                    colorField('foreground', 'Foreground', 'oklch(16.5% 0.02 260deg)'),
-                    colorField('dark', 'Dark surface', 'oklch(100% 0 0deg)'),
-                    colorField('darkForeground', 'Dark foreground', 'oklch(16.5% 0.02 260deg)'),
-                    colorField('card', 'Card', 'oklch(97% 0.005 260deg)'),
-                    colorField('cardForeground', 'Card foreground', 'oklch(16.5% 0.02 260deg)'),
-                    colorField('popover', 'Popover', 'oklch(100% 0 0deg)'),
-                    colorField('popoverForeground', 'Popover foreground', 'oklch(16.5% 0.02 260deg)'),
-                    colorField('primary', 'Primary', 'oklch(82% 0.17 85deg)'),
-                    colorField('primaryForeground', 'Primary foreground', 'oklch(16.5% 0.02 260deg)'),
-                    colorField('primaryDeep', 'Primary (deep)', 'oklch(58% 0.15 78deg)'),
-                    colorField('secondary', 'Secondary', 'oklch(96.5% 0.005 260deg)'),
-                    colorField('secondaryForeground', 'Secondary foreground', 'oklch(16.5% 0.02 260deg)'),
-                    colorField('muted', 'Muted', 'oklch(96.5% 0.005 260deg)'),
-                    colorField('mutedForeground', 'Muted foreground', 'oklch(55% 0.01 260deg)'),
-                    colorField('accent', 'Accent', 'oklch(96.5% 0.005 260deg)'),
-                    colorField('accentForeground', 'Accent foreground', 'oklch(16.5% 0.02 260deg)'),
-                    colorField('destructive', 'Destructive', 'oklch(57.7% 0.245 27.325deg)'),
-                    colorField('destructiveForeground', 'Destructive foreground', 'oklch(100% 0 0deg)'),
-                    colorField('border', 'Border', 'oklch(92% 0.005 260deg)'),
-                    colorField('input', 'Input border', 'oklch(92% 0.005 260deg)'),
-                    colorField('ring', 'Focus ring', 'oklch(82% 0.17 85deg)'),
-                  ],
-                },
                 {
                   name: 'layout',
                   type: 'group',

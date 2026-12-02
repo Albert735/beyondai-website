@@ -5,7 +5,7 @@ import React from 'react'
 
 export async function Header() {
   const [headerData, { logoUrl, logoAlt, logoHeight }] = await Promise.all([
-    getCachedGlobal('header', 1)(),
+    getCachedGlobal('header', 1),
     getBranding(),
   ])
 

@@ -58,7 +58,6 @@ Payload and Next.js run together in one server. The Payload admin panel is at `/
 Configured in `src/plugins/index.ts`:
 
 - `redirectsPlugin` — URL redirects
-- `nestedDocsPlugin` — Category nesting
 - `seoPlugin` — SEO meta fields on pages/posts
 - `searchPlugin` — Search indexing for posts
 
@@ -98,7 +97,7 @@ Pages have a hero field with variants: `PageHero`, `HeroCarousel`, `FeaturedEven
 - Shared primitives: `SectionHeader`/`Eyebrow` (strips legacy `[BRACKET]` labels), `ButtonLink`/`CtaGroup` (external links get new-tab + sr-only text), `Highlight` (renders `headingAccent` in deep gold), `Reveal` (CSS scroll-driven, no JS), `MediaPlaceholder`, `Events/EventFeature` + `Events/EventRow` (event layouts), `ArticleEntry` (text-only article list item), `ConferenceHero` (countdown + marquee).
 - Type utilities: `text-display` (home hero), `text-hero` (page h1), `text-section`, `text-title`, `text-lead`; `.eyebrow` and `.dateline` label styles. Headings are sentence case — no `uppercase` on headings.
 - Event helpers: `src/utilities/eventMeta.ts` (labels, venue, `isUpcoming` by date — don't trust `eventStatus` alone).
-- Site Settings colour overrides are hidden and ignored (`getThemeStyle` only applies radius/container width) so contrast stays guaranteed.
+- Site Settings has no colour overrides — colours come only from `globals.css` so contrast stays guaranteed; `getThemeStyle` applies radius and container width.
 - No dark mode.
 
 ### Database

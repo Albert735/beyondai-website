@@ -530,15 +530,6 @@ export interface Category {
    */
   generateSlug?: boolean | null;
   slug: string;
-  parent?: (number | null) | Category;
-  breadcrumbs?:
-    | {
-        doc?: (number | null) | Category;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2341,15 +2332,6 @@ export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   generateSlug?: T;
   slug?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2691,96 +2673,6 @@ export interface SiteSetting {
     favicon?: (number | null) | Media;
   };
   theme?: {
-    colors?: {
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      background?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      foreground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      dark?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      darkForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      card?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      cardForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      popover?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      popoverForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      primary?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      primaryForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      primaryDeep?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      secondary?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      secondaryForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      muted?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      mutedForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      accent?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      accentForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      destructive?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      destructiveForeground?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      border?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      input?: string | null;
-      /**
-       * OKLCH, HSL, RGB, or hex. Example: oklch(82% 0.17 85deg) or #ffcc00
-       */
-      ring?: string | null;
-    };
     layout?: {
       /**
        * Border radius in pixels. 0 = sharp corners.
@@ -2972,32 +2864,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   theme?:
     | T
     | {
-        colors?:
-          | T
-          | {
-              background?: T;
-              foreground?: T;
-              dark?: T;
-              darkForeground?: T;
-              card?: T;
-              cardForeground?: T;
-              popover?: T;
-              popoverForeground?: T;
-              primary?: T;
-              primaryForeground?: T;
-              primaryDeep?: T;
-              secondary?: T;
-              secondaryForeground?: T;
-              muted?: T;
-              mutedForeground?: T;
-              accent?: T;
-              accentForeground?: T;
-              destructive?: T;
-              destructiveForeground?: T;
-              border?: T;
-              input?: T;
-              ring?: T;
-            };
         layout?:
           | T
           | {

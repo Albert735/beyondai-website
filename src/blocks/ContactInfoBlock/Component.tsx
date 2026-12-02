@@ -1,7 +1,7 @@
 import React from 'react'
 import { Mail, MapPin, Phone } from '@/components/Icon'
 
-import type { ContactInfoBlockType, SiteSetting } from '@/payload-types'
+import type { ContactInfoBlockType } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { Section } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
@@ -36,7 +36,7 @@ export const ContactInfoBlockComponent: React.FC<Props> = async ({
   showPhone = true,
   showAddress = true,
 }) => {
-  const settings = (await getCachedGlobal('site-settings', 0)()) as SiteSetting | null
+  const settings = await getCachedGlobal('site-settings', 0)
 
   return (
     <Section>
