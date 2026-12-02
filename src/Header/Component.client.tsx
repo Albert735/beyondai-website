@@ -102,9 +102,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             </Link>
 
             <nav aria-label="Main" className="hidden xl:block">
-              <ul className="flex items-center gap-0.5 bg-ink-2 p-1">
+              <ul className="flex items-center gap-1">
                 {navItems.map((link) => {
                   const active = isActive(link.href)
+
                   return (
                     <li key={link.href + link.label}>
                       <NavLink
@@ -112,10 +113,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                         newTab={link.newTab}
                         active={active}
                         className={cn(
-                          'inline-flex h-9 items-center px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-200',
+                          'inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200',
                           active
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-foreground/75 hover:bg-foreground/10 hover:text-foreground',
+                            ? 'bg-primary text-primary-foreground rounded-full'
+                            : 'text-foreground/75 hover:bg-foreground/10 hover:text-foreground rounded-full',
                         )}
                       >
                         {link.label}
@@ -132,7 +133,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                   href={resolvedCta.href}
                   newTab={resolvedCta.newTab}
                   size="sm"
-                  className="hidden sm:inline-flex"
+                  className="hidden sm:inline-flex rounded-full"
                 >
                   {resolvedCta.label}
                 </ButtonLink>
@@ -225,7 +226,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 newTab={resolvedCta.newTab}
                 size="lg"
                 arrow
-                className="w-full"
+                className="w-full rounded-full"
               >
                 {resolvedCta.label}
               </ButtonLink>
