@@ -27,7 +27,7 @@ export const ProgramsGridBlock: React.FC<Props> = ({
     <Section tone={tone}>
       {layout === 'showcase' ? (
         <>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-16">
+          <div className="grid grid-cols-1 gap-6">
             <div className="lg:col-span-7">
               <SectionHeader eyebrow={eyebrow} heading={heading} />
             </div>
@@ -40,7 +40,7 @@ export const ProgramsGridBlock: React.FC<Props> = ({
           <ul
             tabIndex={0}
             aria-label={heading || 'Programs'}
-            className="scrollbar-hide -mx-4 md:-mx-8 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 md:px-8 pb-2 md:mt-16 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0"
+            className="scrollbar-hide -mx-4 md:-mx-8 mt-12 bg-red-400 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 md:px-8 pb-2 md:mt-16 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0"
           >
             {items.map((item, i) => {
               const hasImage = item.image && typeof item.image !== 'number'
