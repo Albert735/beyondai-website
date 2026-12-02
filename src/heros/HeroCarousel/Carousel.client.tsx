@@ -2,8 +2,6 @@
 
 import React from 'react'
 import Link from 'next/link'
-import useEmblaCarousel from 'embla-carousel-react'
-import Autoplay from 'embla-carousel-autoplay'
 import { ArrowLeft, ArrowRight, Pause, Play } from '@/components/Icon'
 
 import type { Media as MediaType } from '@/payload-types'
@@ -14,7 +12,7 @@ import { CtaGroup, type CmsCta } from '@/components/ButtonLink'
 import { Eyebrow } from '@/components/SectionHeader'
 import { Highlight } from '@/components/Highlight'
 
-type EmblaApi = NonNullable<ReturnType<typeof useEmblaCarousel>[1]>
+const AUTOPLAY_MS = 7000
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
@@ -122,37 +120,12 @@ const HeroSlide: React.FC<{ slide: CarouselSlide; first: boolean; meta?: HeroMet
 }
 
 const SlideControls: React.FC<{
-  api: EmblaApi | undefined
   count: number
-  autoplays: boolean
-}> = ({ api, count, autoplays }) => {
-  const [selectedIndex, setSelectedIndex] = React.useState(0)
-  const [isPlaying, setIsPlaying] = React.useState(autoplays)
-
-  React.useEffect(() => {
-    if (!api) return
-    const onSelect = () => setSelectedIndex(api.selectedScrollSnap())
-    onSelect()
-    api.on('select', onSelect)
-    api.on('reInit', onSelect)
-    return () => {
-      api.off('select', onSelect)
-      api.off('reInit', onSelect)
-    }
-  }, [api])
-
-  const toggleAutoplay = React.useCallback(() => {
-    const autoplay = api?.plugins()?.autoplay as { play: () => void; stop: () => void } | undefined
-    if (!autoplay) return
-    if (isPlaying) {
-      autoplay.stop()
-      setIsPlaying(false)
-    } else {
-      autoplay.play()
-      setIsPlaying(true)
-    }
-  }, [api, isPlaying])
-
+  selectedIndex: number
+  goTo: (index: number) => void
+  isPlaying: boolean | null
+  togglePlaying: () => void
+}> = ({ count, selectedIndex, goTo, isPlaying, togglePlaying }) => {
   const iconButton =
     'inline-flex size-11 items-center justify-center border border-border text-foreground transition-colors duration-200 hover:border-foreground hover:bg-foreground/[0.04]'
 
@@ -172,7 +145,7 @@ const SlideControls: React.FC<{
                 type="button"
                 aria-label={`Show slide ${i + 1}`}
                 aria-current={i === selectedIndex ? 'true' : undefined}
-                onClick={() => api?.scrollTo(i)}
+                onClick={() => goTo(i)}
                 className="group flex h-11 items-center"
               >
                 <span
@@ -189,11 +162,11 @@ const SlideControls: React.FC<{
         </div>
 
         <div className="flex items-center gap-2">
-          {autoplays && (
+          {isPlaying !== null && (
             <button
               type="button"
               aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-              onClick={toggleAutoplay}
+              onClick={togglePlaying}
               className={iconButton}
             >
               {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
@@ -202,7 +175,7 @@ const SlideControls: React.FC<{
           <button
             type="button"
             aria-label="Previous slide"
-            onClick={() => api?.scrollPrev()}
+            onClick={() => goTo(selectedIndex - 1)}
             className={iconButton}
           >
             <ArrowLeft className="size-4" />
@@ -210,7 +183,7 @@ const SlideControls: React.FC<{
           <button
             type="button"
             aria-label="Next slide"
-            onClick={() => api?.scrollNext()}
+            onClick={() => goTo(selectedIndex + 1)}
             className={iconButton}
           >
             <ArrowRight className="size-4" />
@@ -227,27 +200,49 @@ export const HeroCarouselClient: React.FC<{ slides: CarouselSlide[]; meta?: Hero
 }) => {
   const reduceMotion = useReducedMotion()
   const hasMultiple = slides.length > 1
+  const autoplays = hasMultiple && !reduceMotion
 
-  const plugins = React.useMemo(
-    () =>
-      hasMultiple && !reduceMotion
-        ? [Autoplay({ delay: 7000, stopOnInteraction: true, stopOnMouseEnter: true, stopOnFocusIn: true })]
-        : [],
-    [hasMultiple, reduceMotion],
+  const trackRef = React.useRef<HTMLDivElement>(null)
+  const [selectedIndex, setSelectedIndex] = React.useState(0)
+  const [stopped, setStopped] = React.useState(false)
+  const [paused, setPaused] = React.useState(false)
+
+  const goTo = React.useCallback(
+    (index: number) => {
+      const track = trackRef.current
+      if (!track) return
+      const wrapped = (index + slides.length) % slides.length
+      track.scrollTo({ left: wrapped * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' })
+    },
+    [slides.length, reduceMotion],
   )
 
-  const [emblaRef, api] = useEmblaCarousel(
-    { loop: true, align: 'start', duration: 32, watchDrag: hasMultiple },
-    plugins,
-  )
+  const interact = (index: number) => {
+    setStopped(true)
+    goTo(index)
+  }
+
+  React.useEffect(() => {
+    const track = trackRef.current
+    if (!track || !hasMultiple) return
+    const onScroll = () => setSelectedIndex(Math.round(track.scrollLeft / track.clientWidth))
+    track.addEventListener('scroll', onScroll, { passive: true })
+    return () => track.removeEventListener('scroll', onScroll)
+  }, [hasMultiple])
+
+  React.useEffect(() => {
+    if (!autoplays || stopped || paused) return
+    const id = window.setTimeout(() => goTo(selectedIndex + 1), AUTOPLAY_MS)
+    return () => window.clearTimeout(id)
+  }, [autoplays, stopped, paused, selectedIndex, goTo])
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowLeft') {
       event.preventDefault()
-      api?.scrollPrev()
+      interact(selectedIndex - 1)
     } else if (event.key === 'ArrowRight') {
       event.preventDefault()
-      api?.scrollNext()
+      interact(selectedIndex + 1)
     }
   }
 
@@ -260,27 +255,39 @@ export const HeroCarouselClient: React.FC<{ slides: CarouselSlide[]; meta?: Hero
             'aria-roledescription': 'carousel',
             'aria-label': 'Featured highlights',
             onKeyDownCapture: onKeyDown,
+            onMouseEnter: () => setPaused(true),
+            onMouseLeave: () => setPaused(false),
+            onFocusCapture: () => setPaused(true),
+            onBlurCapture: () => setPaused(false),
           }
         : {})}
     >
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex">
-          {slides.map((slide, i) => (
-            <div
-              key={i}
-              {...(hasMultiple
-                ? { role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${i + 1} of ${slides.length}` }
-                : {})}
-              className="min-w-0 shrink-0 grow-0 basis-full"
-            >
-              <HeroSlide slide={slide} first={i === 0} meta={meta} />
-            </div>
-          ))}
-        </div>
+      <div
+        ref={trackRef}
+        onPointerDown={hasMultiple ? () => setStopped(true) : undefined}
+        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map((slide, i) => (
+          <div
+            key={i}
+            {...(hasMultiple
+              ? { role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${i + 1} of ${slides.length}` }
+              : {})}
+            className="w-full shrink-0 snap-start"
+          >
+            <HeroSlide slide={slide} first={i === 0} meta={meta} />
+          </div>
+        ))}
       </div>
 
       {hasMultiple && (
-        <SlideControls api={api} count={slides.length} autoplays={plugins.length > 0} />
+        <SlideControls
+          count={slides.length}
+          selectedIndex={selectedIndex}
+          goTo={interact}
+          isPlaying={autoplays ? !stopped : null}
+          togglePlaying={() => setStopped((value) => !value)}
+        />
       )}
     </div>
   )

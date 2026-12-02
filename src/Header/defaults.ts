@@ -1,4 +1,4 @@
-export type NavFallbackItem = { label: string; href: string; newTab?: boolean }
+type NavFallbackItem = { label: string; href: string; newTab?: boolean }
 
 export const DEFAULT_HEADER_NAV_ITEMS: NavFallbackItem[] = [
   { label: 'Home', href: '/' },

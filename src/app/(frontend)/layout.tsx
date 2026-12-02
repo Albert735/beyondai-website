@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { Geist_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
-import React, { Suspense } from 'react'
+import React from 'react'
 
 const luxeUno = localFont({
   src: [
@@ -34,20 +34,14 @@ import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getThemeStyle } from '@/utilities/getThemeStyle'
 import { getCachedGlobal } from '@/utilities/getGlobals'
-import type { SiteSetting } from '@/payload-types'
-import Script from 'next/script'
-import { GoogleAnalytics } from '@next/third-parties/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import { AnalyticsPageView } from '@/components/Analytics/AnalyticsPageView'
-import { CookieConsent } from '@/components/CookieConsent'
 import { StructuredData, organizationSchema } from '@/components/StructuredData'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
-  const settings = (await getCachedGlobal('site-settings', 1)()) as SiteSetting | null
+  const settings = await getCachedGlobal('site-settings', 1)
   const themeCss = getThemeStyle(settings)
-  const gaId = process.env.NEXT_PUBLIC_GA_ID
 
   const favicon =
     settings?.branding?.favicon && typeof settings.branding.favicon !== 'number'
@@ -70,11 +64,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <StructuredData data={organizationSchema(settings)} />
-        {gaId ? (
-          <Script id="ga-consent-default" strategy="beforeInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});`}
-          </Script>
-        ) : null}
         <AdminBar
           adminBarProps={{
             preview: isEnabled,
@@ -92,15 +81,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <Footer />
-        {gaId ? <CookieConsent /> : null}
-        {gaId ? (
-          <>
-            <Suspense fallback={null}>
-              <AnalyticsPageView />
-            </Suspense>
-            <GoogleAnalytics gaId={gaId} />
-          </>
-        ) : null}
         <Analytics />
         <SpeedInsights />
       </body>

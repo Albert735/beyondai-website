@@ -32,5 +32,5 @@ subscribers are held by Mailchimp. Anything touching those records is high prior
 - Personal data in submissions is readable only by admins.
 - Dependencies are audited weekly by Dependabot, and CI fails on high or critical
   advisories.
-- Analytics cookies are set only after consent, and Sentry is configured not to capture
-  request bodies, cookies or authorization headers.
+- The site sets no analytics cookies (Vercel Analytics is cookieless), and Sentry is
+  configured not to capture request bodies, cookies or authorization headers.

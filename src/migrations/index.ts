@@ -13,6 +13,7 @@ import * as migration_20260917_205000_add_people_collection from './20260917_205
 import * as migration_20260917_212436_add_user_roles from './20260917_212436_add_user_roles';
 import * as migration_20260918_103036_remove_form_builder_and_template_heroes from './20260918_103036_remove_form_builder_and_template_heroes';
 import * as migration_20261201_151018_payload_3_94_upgrade from './20261201_151018_payload_3_94_upgrade';
+import * as migration_20261202_065634_remove_theme_colors_and_nested_categories from './20261202_065634_remove_theme_colors_and_nested_categories';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261201_151018_payload_3_94_upgrade.up,
     down: migration_20261201_151018_payload_3_94_upgrade.down,
-    name: '20261201_151018_payload_3_94_upgrade'
+    name: '20261201_151018_payload_3_94_upgrade',
+  },
+  {
+    up: migration_20261202_065634_remove_theme_colors_and_nested_categories.up,
+    down: migration_20261202_065634_remove_theme_colors_and_nested_categories.down,
+    name: '20261202_065634_remove_theme_colors_and_nested_categories'
   },
 ];

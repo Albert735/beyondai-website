@@ -16,7 +16,7 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   return /^https?:\/\//i.test(raw) ? raw : getServerSideURL() + raw
 }
 
-export const buildTitle = (value?: string | null): string | undefined => {
+const buildTitle = (value?: string | null): string | undefined => {
   const core = (value || '')
     .replace(new RegExp(`\\s*[|\\-–—:]\\s*${SITE_NAME}\\s*$`, 'i'), '')
     .trim()
@@ -26,7 +26,7 @@ export const buildTitle = (value?: string | null): string | undefined => {
   return /^beyond ai\b/i.test(core) ? core : `${SITE_NAME} | ${core}`
 }
 
-export const resolveCanonicalPath = (path?: string | null): string => {
+const resolveCanonicalPath = (path?: string | null): string => {
   if (!path || path === '/') return '/'
 
   const withLeadingSlash = path.startsWith('/') ? path : `/${path}`

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { getServerSideURL } from './getURL'
 
-export const DEFAULT_OG_IMAGE = {
+const DEFAULT_OG_IMAGE = {
   url: `${getServerSideURL()}/og-default.png`,
   width: 1200,
   height: 630,

@@ -24,7 +24,7 @@ const clientIp = (request: Request): string =>
   request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
   'unknown'
 
-export type GuardResult<T> = { ok: true; data: T } | { ok: false; response: NextResponse }
+type GuardResult<T> = { ok: true; data: T } | { ok: false; response: NextResponse }
 
 export async function guardSubmission<T extends { email?: unknown }>(
   request: Request,
