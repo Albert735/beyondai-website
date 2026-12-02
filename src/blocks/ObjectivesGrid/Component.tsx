@@ -36,7 +36,8 @@ const ICONS: [RegExp, typeof AiBrain][] = [
   [/trust|ethic|responsib|accountab/, Badge],
 ]
 
-const iconFor = (title: string) => ICONS.find(([re]) => re.test(title.toLowerCase()))?.[1] ?? AiBrain
+const iconFor = (title: string) =>
+  ICONS.find(([re]) => re.test(title.toLowerCase()))?.[1] ?? AiBrain
 
 export const ObjectivesGridBlock: React.FC<Props> = ({ eyebrow, heading, items }) => {
   if (!items || items.length === 0) return null
