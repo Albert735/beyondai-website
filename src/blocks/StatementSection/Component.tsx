@@ -17,11 +17,11 @@ import { cn } from '@/utilities/ui'
 type Props = StatementSectionBlockType & { disableInnerContainer?: boolean }
 
 const CollageCell: React.FC<{
-  resource?: (number | null) | MediaDoc
+  resource?: number | null | MediaDoc
   className?: string
   size?: string
 }> = ({ resource, className, size = '(min-width: 1024px) 33vw, 50vw' }) => (
-  <div className={cn('media-frame relative', className)}>
+  <div className={cn('media-frame relative overflow-hidden rounded-2xl', className)}>
     {resource && typeof resource !== 'number' ? (
       <Media resource={resource} fill imgClassName="object-cover" size={size} />
     ) : (
@@ -54,7 +54,7 @@ export const StatementSectionBlock: React.FC<Props> = ({
       variant="outline"
       arrow
       newTab={sideCtaLink?.newTab ? true : undefined}
-      className="w-full sm:w-auto"
+      className="w-full rounded-full sm:w-auto"
     >
       {sideCtaLabel}
     </ButtonLink>
@@ -62,8 +62,12 @@ export const StatementSectionBlock: React.FC<Props> = ({
 
   const copy = (
     <div>
-      {showIcon && <span aria-hidden="true" className="mb-6 block size-3 bg-primary" />}
+      {showIcon && (
+        <span aria-hidden="true" className="mb-5 block size-2.5 rounded-full bg-primary" />
+      )}
+
       {subheading && <h3 className="mb-4 text-title text-foreground">{subheading}</h3>}
+
       {body && (
         <div className="text-base leading-relaxed text-muted-foreground md:text-[1.0625rem] [&_p]:mb-4 last:[&_p]:mb-0">
           <RichText data={body} enableGutter={false} />
@@ -74,10 +78,10 @@ export const StatementSectionBlock: React.FC<Props> = ({
 
   if (layout === 'collage') {
     const lines = (heading ?? '').split(/\r?\n/)
+
     return (
       <Section tone={tone}>
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Text stays on the left */}
           <div className="lg:col-span-5">
             <Eyebrow className="mb-6">{eyebrow}</Eyebrow>
 
@@ -97,16 +101,13 @@ export const StatementSectionBlock: React.FC<Props> = ({
             </Reveal>
           </div>
 
-          {/* Images sit together on the right */}
           <Reveal className="lg:col-span-7">
             <div className="grid grid-cols-2 items-center gap-3 sm:gap-5">
               <CollageCell
                 resource={collageImages?.main}
-                className="col-span-2 aspect-[16/9] sm:col-span-1 sm:row-span-2 sm:aspect-[3/4]"
+                className="col-span-2 aspect-[16/10] sm:col-span-1 sm:row-span-2 sm:aspect-[3/4]"
               />
-
-              <CollageCell resource={collageImages?.topRight} className="aspect-[4/2]" />
-
+              <CollageCell resource={collageImages?.topRight} className="aspect-[4/3]" />
               <CollageCell resource={collageImages?.bottomRight} className="aspect-[4/3]" />
             </div>
           </Reveal>
@@ -118,31 +119,48 @@ export const StatementSectionBlock: React.FC<Props> = ({
   const hasImage = image && typeof image !== 'number'
 
   return (
-    <Section tone={tone}>
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-7">
-          <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
+    <Section>
+      <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl bg-ink">
+        {hasImage && (
+          <Media
+            resource={image}
+            fill
+            imgClassName="object-cover"
+            size="(min-width: 1280px) 1200px, 100vw"
+          />
+        )}
+
+        <div aria-hidden="true" className="absolute inset-0 bg-black/55" />
+
+        <Reveal className="relative z-10 flex min-h-[28rem] flex-col items-center justify-center px-6 py-16 text-center md:min-h-[34rem] md:px-12">
+          <Eyebrow className="mb-5 text-white">{eyebrow}</Eyebrow>
+
           {heading && (
-            <h2 className="max-w-[20ch] text-section text-balance text-foreground">
+            <h2 className="max-w-[18ch] text-balance text-4xl font-semibold tracking-tight text-white md:text-6xl">
               {renderLines(heading)}
             </h2>
           )}
-          {cta && <div className="mt-8">{cta}</div>}
-        </div>
-        <Reveal className="lg:col-span-5 lg:pt-2">{copy}</Reveal>
-      </div>
-      {hasImage && (
-        <Reveal delay={120}>
-          <div className="media-frame relative mt-12 aspect-4/3 md:mt-16 lg:aspect-21/9">
-            <Media
-              resource={image}
-              fill
-              imgClassName="object-cover"
-              size="(min-width: 1280px) 1200px, 100vw"
-            />
-          </div>
+
+          {subheading && <h3 className="mt-5 text-lg text-white md:text-xl">{subheading}</h3>}
+
+          {body && (
+            <div className="mt-3 max-w-2xl text-base leading-relaxed text-white/85 [&_h2]:text-white [&_h3]:text-white [&_li]:text-white/85 [&_p]:text-white/85 [&_strong]:text-white">
+              <RichText data={body} enableGutter={false} />
+            </div>
+          )}
+
+          {hasSideCta && (
+            <ButtonLink
+              href={sideCtaHref}
+              variant="default"
+              newTab={sideCtaLink?.newTab ? true : undefined}
+              className="mt-7 rounded-full bg-white px-6 text-foreground hover:bg-white/90"
+            >
+              {sideCtaLabel}
+            </ButtonLink>
+          )}
         </Reveal>
-      )}
+      </div>
     </Section>
   )
 }
