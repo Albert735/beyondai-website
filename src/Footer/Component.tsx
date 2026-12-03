@@ -155,23 +155,6 @@ export async function Footer() {
             BeyondAI.Africa
           </h1>
         </div>
-
-        {/* <div className="relative isolate flex justify-center overflow-hidden py-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--primary)/15%,transparent_65%)]"
-          />
-
-          <h1 className="beyond-title text-center text-[clamp(3rem,13vw,12rem)] leading-[0.9] font-black tracking-[-0.08em] text-primary">
-            <span className="sr-only">BeyondAI.Africa</span>
-            <span aria-hidden="true" className="beyond-title__word">
-              BeyondAI
-            </span>
-            <span aria-hidden="true" className="beyond-title__accent">
-              .Africa
-            </span>
-          </h1>
-        </div> */}
       </div>
     </footer>
   )
