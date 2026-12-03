@@ -62,7 +62,7 @@ export const ObjectivesGridBlock: React.FC<Props> = ({ eyebrow, heading, items }
               delay={(i % 3) * 60}
               className={cn('lg:col-span-2', wide && 'lg:col-span-3', last && 'md:col-span-2')}
             >
-              <div className="group flex h-full min-h-64 flex-col gap-10 border border-white/15 bg-white/[0.04] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:bg-white/[0.08] md:p-8">
+              <div className="group flex h-full min-h-64 flex-col gap-10 border border-border bg-card p-6 transition-[border-color,translate] duration-300 hover:-translate-y-1 hover:border-primary/60 md:p-8">
                 <div className="flex items-start justify-between">
                   <span className="flex size-12 items-center justify-center bg-primary text-primary-foreground transition-transform duration-300 group-hover:-translate-y-0.5">
                     <Icon className="size-6" aria-hidden="true" />
@@ -74,10 +74,10 @@ export const ObjectivesGridBlock: React.FC<Props> = ({ eyebrow, heading, items }
                 </div>
 
                 <div className="mt-auto">
-                  <h3 className="text-title text-white">{item.title}</h3>
+                  <h3 className="text-title text-foreground">{item.title}</h3>
 
                   {item.description && (
-                    <p className="mt-3 max-w-[48ch] text-[0.9375rem] leading-relaxed text-white/70">
+                    <p className="mt-3 max-w-[48ch] text-[0.9375rem] leading-relaxed text-muted-foreground">
                       {item.description}
                     </p>
                   )}

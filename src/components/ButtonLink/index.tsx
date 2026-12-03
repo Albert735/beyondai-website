@@ -82,7 +82,7 @@ export const CtaGroup: React.FC<{
           variant={cta.variant === 'outline' ? 'outline' : 'default'}
           size={size}
           arrow={cta.variant !== 'outline'}
-          className="w-full sm:w-auto rounded-full"
+          className="w-full sm:w-auto"
         >
           {cta.label}
         </ButtonLink>

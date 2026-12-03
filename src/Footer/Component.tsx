@@ -150,10 +150,13 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center px-4 py-8 text-secondary">
-          <h1 className="text-center text-[clamp(2.5rem,12vw,12rem)] leading-none tracking-tight">
+        <div className="flex items-center justify-center px-4 py-8 text-foreground/10 select-none">
+          <p
+            aria-hidden="true"
+            className="text-center font-heading text-[clamp(2.5rem,12vw,12rem)] leading-none tracking-tight"
+          >
             BeyondAI.Africa
-          </h1>
+          </p>
         </div>
       </div>
     </footer>

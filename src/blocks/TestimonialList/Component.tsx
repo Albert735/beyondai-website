@@ -35,7 +35,7 @@ export const TestimonialListBlock: React.FC<Props> = ({ eyebrow, heading, items 
       >
         {items.map((item, i) => (
           <Reveal as="li" key={i} delay={i * 80}>
-            <figure className="flex h-full flex-col border border-white/15 bg-white/[0.04] p-7 transition-colors duration-200 hover:bg-white/[0.07] md:p-10 lg:p-12">
+            <figure className="flex h-full flex-col border border-border bg-card p-7 transition-colors duration-200 hover:border-foreground/30 md:p-10 lg:p-12">
               <span
                 aria-hidden="true"
                 className="font-heading text-[5rem] leading-[0.6] font-bold text-primary"
@@ -43,27 +43,27 @@ export const TestimonialListBlock: React.FC<Props> = ({ eyebrow, heading, items 
                 &ldquo;
               </span>
 
-              <blockquote className="mt-6 flex-1 text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] leading-[1.35] font-medium tracking-[-0.015em] text-balance text-white">
+              <blockquote className="mt-6 flex-1 text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] leading-[1.35] font-medium tracking-[-0.015em] text-balance text-foreground">
                 <p>{item.quote}</p>
               </blockquote>
 
-              <figcaption className="mt-10 flex items-center gap-4 border-t border-white/15 pt-6">
+              <figcaption className="mt-10 flex items-center gap-4 border-t border-border pt-6">
                 {item.avatar && typeof item.avatar !== 'number' ? (
-                  <div className="media-frame relative size-12 shrink-0 overflow-hidden rounded-full">
+                  <div className="media-frame relative size-12 shrink-0 overflow-hidden">
                     <Media resource={item.avatar} fill imgClassName="object-cover" size="48px" />
                   </div>
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/10 font-heading text-base font-bold text-white"
+                    className="flex size-12 shrink-0 items-center justify-center bg-foreground font-heading text-base font-bold text-background"
                   >
                     {initials(item.author)}
                   </span>
                 )}
 
                 <div>
-                  <p className="font-semibold text-white">{item.author}</p>
-                  {item.role && <p className="text-sm text-white/65">{item.role}</p>}
+                  <p className="font-semibold text-foreground">{item.author}</p>
+                  {item.role && <p className="text-sm text-muted-foreground">{item.role}</p>}
                 </div>
               </figcaption>
             </figure>

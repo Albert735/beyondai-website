@@ -2,7 +2,6 @@ import Link from 'next/link'
 import React from 'react'
 
 import type { Category, Media as MediaType, Post } from '@/payload-types'
-import { ButtonLink } from '@/components/ButtonLink'
 import { Media } from '@/components/Media'
 import { MediaPlaceholder } from '@/components/MediaPlaceholder'
 import { getReadingTime } from '@/utilities/getReadingTime'
@@ -21,7 +20,6 @@ export type ArticleCardPost = {
 
 type HeadingLevel = 'h2' | 'h3' | 'h4'
 
-/** Formats an ISO date as "13 Apr 2026". Returns '' for missing or invalid dates. */
 export const formatArticleDate = (value: string) => {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
@@ -82,7 +80,6 @@ const ArticleMeta: React.FC<{
 export const ArticleCard: React.FC<{
   post: ArticleCardPost
   className?: string
-  /** Heading level for the title. Pick the one that fits the page outline. Defaults to h3. */
   headingLevel?: HeadingLevel
 }> = ({ post, className, headingLevel = 'h3' }) => {
   const { image, firstCategory, authorNames, readingTime, description, href } =
@@ -90,8 +87,10 @@ export const ArticleCard: React.FC<{
   const Heading: HeadingLevel = headingLevel
 
   return (
-    <article className={cn('group flex h-full min-w-0 flex-col items-start gap-5', className)}>
-      <div className="media-frame media-zoom relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
+    <article
+      className={cn('group relative flex h-full min-w-0 flex-col items-start gap-5', className)}
+    >
+      <div className="media-frame media-zoom relative aspect-[4/3] w-full overflow-hidden">
         {image ? (
           <Media
             resource={image}
@@ -112,7 +111,7 @@ export const ArticleCard: React.FC<{
         <Heading className="text-title break-words text-foreground">
           <Link
             href={href}
-            className="rounded-sm decoration-1 underline-offset-4 outline-none group-hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-offset-2"
+            className="stretched-link decoration-1 underline-offset-4 outline-none group-hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-offset-2"
           >
             {post.title}
           </Link>
@@ -124,16 +123,13 @@ export const ArticleCard: React.FC<{
           </p>
         )}
 
-        <ArticleMeta
-          publishedAt={post.publishedAt}
-          readingTime={readingTime}
-          authorNames={authorNames}
-        />
-
-        {/* mt-auto pins the button to the bottom so buttons line up across a grid of cards */}
-        <ButtonLink href={href} variant="outline" arrow className="mt-auto rounded-full">
-          Read article
-        </ButtonLink>
+        <div className="mt-auto pt-3">
+          <ArticleMeta
+            publishedAt={post.publishedAt}
+            readingTime={readingTime}
+            authorNames={authorNames}
+          />
+        </div>
       </div>
     </article>
   )
@@ -142,7 +138,6 @@ export const ArticleCard: React.FC<{
 export const ArticleEntry: React.FC<{
   post: ArticleCardPost
   className?: string
-  /** Heading level for the title. Defaults to h3. */
   headingLevel?: HeadingLevel
 }> = ({ post, className, headingLevel = 'h3' }) => {
   const { firstCategory, authorNames, readingTime, description, href } = getArticleParts(post)
@@ -162,7 +157,7 @@ export const ArticleEntry: React.FC<{
       <Heading className="mt-4 text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] leading-[1.2] break-words text-foreground">
         <Link
           href={href}
-          className="stretched-link rounded-sm decoration-1 underline-offset-4 outline-none group-hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="stretched-link decoration-1 underline-offset-4 outline-none group-hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           {post.title}
         </Link>

@@ -28,20 +28,17 @@ const PARTNERSHIP_OPTIONS = [
 export const SponsorInquiryForm: React.FC<{ className?: string }> = ({ className }) => {
   const [partnershipInterest, setPartnershipInterest] = useState('')
 
-  const { status, errorMessage, onSubmit, reset } = useFormSubmit(
-    '/api/contact',
-    (formData) => ({
-      name: formData.get('name'),
-      email: formData.get('email'),
-      subject: `Sponsor Inquiry – ${PARTNERSHIP_OPTIONS.find((o) => o.value === partnershipInterest)?.label || 'General'}`,
-      message: formData.get('message'),
-      source: 'sponsor-inquiry',
-      organization: formData.get('organization'),
-      jobTitle: formData.get('jobTitle'),
-      website: formData.get('website'),
-      partnershipInterest: partnershipInterest || undefined,
-    }),
-  )
+  const { status, errorMessage, onSubmit, reset } = useFormSubmit('/api/contact', (formData) => ({
+    name: formData.get('name'),
+    email: formData.get('email'),
+    subject: `Sponsor Inquiry – ${PARTNERSHIP_OPTIONS.find((o) => o.value === partnershipInterest)?.label || 'General'}`,
+    message: formData.get('message'),
+    source: 'sponsor-inquiry',
+    organization: formData.get('organization'),
+    jobTitle: formData.get('jobTitle'),
+    website: formData.get('website'),
+    partnershipInterest: partnershipInterest || undefined,
+  }))
 
   const loading = status === 'loading'
 
@@ -130,7 +127,7 @@ export const SponsorInquiryForm: React.FC<{ className?: string }> = ({ className
               value={partnershipInterest}
               onChange={(event) => setPartnershipInterest(event.target.value)}
               className={cn(
-                'flex h-12 w-full appearance-none rounded-none border border-input bg-card py-2 pr-11 pl-4 text-base transition-[border-color,box-shadow] duration-200 hover:border-foreground/60 focus-visible:border-foreground focus-visible:shadow-[0_0_0_1px_var(--ring)] focus-visible:outline-none',
+                'flex h-12 w-full appearance-none rounded-none border border-input bg-card py-2 pr-11 pl-4 text-base transition-[border-color,box-shadow] duration-200 hover:border-foreground/60 focus-visible:border-ring focus-visible:outline-none',
                 partnershipInterest ? 'text-foreground' : 'text-muted-foreground',
               )}
             >

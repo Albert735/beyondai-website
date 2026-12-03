@@ -39,21 +39,27 @@ export const ProgramsGridBlock: React.FC<Props> = ({
             )}
           </div>
           <ul
+            tabIndex={0}
             aria-label={heading || 'Programs'}
-            className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 md:mt-16"
+            className="scrollbar-hide -mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 scroll-px-4 sm:grid sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 md:mt-16"
           >
             {items.map((item, i) => {
               const hasImage = item.image && typeof item.image !== 'number'
 
               return (
-                <Reveal as="li" key={i} delay={i * 60} className="min-w-0">
-                  <div className="media-frame media-zoom relative aspect-[4/3] w-full overflow-hidden rounded-3xl">
+                <Reveal
+                  as="li"
+                  key={i}
+                  delay={i * 60}
+                  className="w-[78%] shrink-0 snap-start sm:w-auto sm:min-w-0"
+                >
+                  <div className="media-frame media-zoom relative aspect-[4/3] w-full overflow-hidden">
                     {hasImage ? (
                       <Media
                         resource={item.image!}
                         fill
                         imgClassName="object-cover"
-                        size="(min-width: 640px) 50vw, 100vw"
+                        size="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 78vw"
                       />
                     ) : (
                       <MediaPlaceholder />

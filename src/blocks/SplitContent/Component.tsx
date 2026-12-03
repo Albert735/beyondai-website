@@ -29,10 +29,10 @@ export const SplitContentBlock: React.FC<Props> = ({
 
   return (
     <Section tone={toneFromBackground(background)} spacing="default">
-      <Reveal className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <Reveal className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div
           className={cn(
-            'mx-auto flex w-full max-w-xl flex-col justify-center gap-8',
+            'flex flex-col justify-center gap-8',
             imageRight ? 'lg:order-1' : 'lg:order-2',
           )}
         >
@@ -54,7 +54,7 @@ export const SplitContentBlock: React.FC<Props> = ({
                       variant={link.appearance === 'outline' ? 'outline' : 'default'}
                       arrow={link.appearance !== 'outline'}
                       newTab={link.newTab ? true : undefined}
-                      className="w-full rounded-full sm:w-auto"
+                      className="w-full sm:w-auto"
                     >
                       {link.label}
                     </ButtonLink>
@@ -65,19 +65,14 @@ export const SplitContentBlock: React.FC<Props> = ({
           </div>
         </div>
 
-        <figure
-          className={cn(
-            'relative mx-auto w-full max-w-xl',
-            imageRight ? 'lg:order-2' : 'lg:order-1',
-          )}
-        >
-          <div className="media-frame relative aspect-[4/3] w-full overflow-hidden rounded-3xl">
+        <figure className={cn('relative', imageRight ? 'lg:order-2' : 'lg:order-1')}>
+          <div className="media-frame relative aspect-[4/3] w-full overflow-hidden">
             {hasImage ? (
               <Media
                 resource={image}
                 fill
                 imgClassName="object-cover"
-                size="(min-width: 1024px) 36rem, 100vw"
+                size="(min-width: 1024px) 50vw, 100vw"
               />
             ) : (
               <MediaPlaceholder />
@@ -85,7 +80,7 @@ export const SplitContentBlock: React.FC<Props> = ({
           </div>
 
           {hasImage && image.caption && (
-            <figcaption className="dateline absolute inset-x-0 bottom-0 rounded-b-3xl bg-gradient-to-t from-black/70 to-transparent px-5 pt-10 pb-4 text-white">
+            <figcaption className="dateline absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 pt-10 pb-4 text-white">
               <RichText data={image.caption} enableGutter={false} enableProse={false} />
             </figcaption>
           )}
