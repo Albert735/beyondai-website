@@ -28,25 +28,25 @@ export const SplitContentBlock: React.FC<Props> = ({
   const ctas = (Array.isArray(links) ? links : []).filter(({ link }) => link?.label)
 
   return (
-    <Section tone={toneFromBackground(background)} spacing="none" contained={false}>
-      <Reveal className="grid grid-cols-1 lg:grid-cols-11">
+    <Section tone={toneFromBackground(background)} spacing="default">
+      <Reveal className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div
           className={cn(
-            'flex flex-col justify-center gap-8 px-4 py-14 md:px-8 md:py-20 lg:col-span-6 lg:py-24',
-            imageRight
-              ? 'lg:order-1 lg:pr-14 lg:pl-[max(2.5rem,calc((100vw-var(--container-max))/2+2.5rem))]'
-              : 'lg:order-2 lg:pl-14 lg:pr-[max(2.5rem,calc((100vw-var(--container-max))/2+2.5rem))]',
+            'flex flex-col justify-center gap-8',
+            imageRight ? 'lg:order-1' : 'lg:order-2',
           )}
         >
           <SectionHeader eyebrow={eyebrow} heading={heading} headingAccent={headingAccent} />
+
           <div>
             {body && (
               <div className="max-w-[60ch] text-base leading-relaxed text-foreground/85 md:text-[1.0625rem] [&_h2]:mt-8 [&_h2]:border-t [&_h2]:border-border [&_h2]:pt-6 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-foreground [&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:border-t [&_h3]:border-border [&_h3]:pt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_h3+p]:text-[0.9375rem] [&_h3+p]:text-muted-foreground [&_p]:mb-4 last:[&_p]:mb-0">
                 <RichText data={body} enableGutter={false} enableProse={false} />
               </div>
             )}
+
             {ctas.length > 0 && (
-              <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <ul className="mt-8 flex flex-wrap gap-3">
                 {ctas.map(({ link }, i) => (
                   <li key={i}>
                     <ButtonLink
@@ -65,19 +65,20 @@ export const SplitContentBlock: React.FC<Props> = ({
           </div>
         </div>
 
-        <figure className={cn('relative flex flex-col lg:col-span-5', imageRight ? 'lg:order-2' : 'lg:order-1')}>
-          <div className="media-frame relative aspect-4/3 flex-1 sm:aspect-16/10 lg:aspect-auto lg:min-h-[40rem]">
+        <figure className={cn('relative', imageRight ? 'lg:order-2' : 'lg:order-1')}>
+          <div className="media-frame relative aspect-[4/3] w-full overflow-hidden">
             {hasImage ? (
               <Media
                 resource={image}
                 fill
                 imgClassName="object-cover"
-                size="(min-width: 1024px) 42vw, 100vw"
+                size="(min-width: 1024px) 50vw, 100vw"
               />
             ) : (
               <MediaPlaceholder />
             )}
           </div>
+
           {hasImage && image.caption && (
             <figcaption className="dateline absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 pt-10 pb-4 text-white">
               <RichText data={image.caption} enableGutter={false} enableProse={false} />

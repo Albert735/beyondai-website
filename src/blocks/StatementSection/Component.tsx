@@ -17,11 +17,11 @@ import { cn } from '@/utilities/ui'
 type Props = StatementSectionBlockType & { disableInnerContainer?: boolean }
 
 const CollageCell: React.FC<{
-  resource?: (number | null) | MediaDoc
+  resource?: number | null | MediaDoc
   className?: string
   size?: string
 }> = ({ resource, className, size = '(min-width: 1024px) 33vw, 50vw' }) => (
-  <div className={cn('media-frame relative', className)}>
+  <div className={cn('media-frame relative overflow-hidden', className)}>
     {resource && typeof resource !== 'number' ? (
       <Media resource={resource} fill imgClassName="object-cover" size={size} />
     ) : (
@@ -62,8 +62,10 @@ export const StatementSectionBlock: React.FC<Props> = ({
 
   const copy = (
     <div>
-      {showIcon && <span aria-hidden="true" className="mb-6 block size-3 bg-primary" />}
+      {showIcon && <span aria-hidden="true" className="mb-5 inline-block size-2.5 bg-primary" />}
+
       {subheading && <h3 className="mb-4 text-title text-foreground">{subheading}</h3>}
+
       {body && (
         <div className="text-base leading-relaxed text-muted-foreground md:text-[1.0625rem] [&_p]:mb-4 last:[&_p]:mb-0">
           <RichText data={body} enableGutter={false} />
@@ -74,42 +76,40 @@ export const StatementSectionBlock: React.FC<Props> = ({
 
   if (layout === 'collage') {
     const lines = (heading ?? '').split(/\r?\n/)
+
     return (
       <Section tone={tone}>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
             <Eyebrow className="mb-6">{eyebrow}</Eyebrow>
+
             {heading && (
-              <h2 className="text-[clamp(2.5rem,1.6rem+4vw,5rem)] leading-[1] tracking-tight text-foreground">
+              <h2 className="text-balance text-[clamp(2.5rem,1.6rem+4vw,5rem)] leading-[1] tracking-tight text-foreground">
                 {lines.map((line, i) => (
-                  <span key={i} className={cn('block', i % 2 === 1 && 'lg:pl-[1.5em]')}>
+                  <span key={i} className="block">
                     {line}
                   </span>
                 ))}
               </h2>
             )}
+
+            <Reveal className="mt-8">
+              {copy}
+              {cta && <div className="mt-8">{cta}</div>}
+            </Reveal>
           </div>
-          <Reveal className="lg:col-span-5 lg:pt-4">
-            {copy}
-            {cta && <div className="mt-8">{cta}</div>}
+
+          <Reveal className="lg:col-span-7">
+            <div className="grid grid-cols-2 items-center gap-3 sm:gap-5">
+              <CollageCell
+                resource={collageImages?.main}
+                className="col-span-2 aspect-[16/10] sm:col-span-1 sm:row-span-2 sm:aspect-[3/4]"
+              />
+              <CollageCell resource={collageImages?.topRight} className="aspect-[4/3]" />
+              <CollageCell resource={collageImages?.bottomRight} className="aspect-[4/3]" />
+            </div>
           </Reveal>
         </div>
-        <Reveal delay={120}>
-          <div className="mt-14 grid grid-cols-2 gap-3 md:mt-20 lg:grid-cols-12 lg:items-start lg:gap-6">
-            <CollageCell
-              resource={collageImages?.main}
-              className="col-span-2 aspect-4/5 sm:col-span-1 lg:col-span-5"
-            />
-            <CollageCell
-              resource={collageImages?.topRight}
-              className="aspect-4/3 sm:mt-16 lg:col-span-4 lg:mt-24"
-            />
-            <CollageCell
-              resource={collageImages?.bottomRight}
-              className="col-span-2 aspect-4/3 sm:col-span-1 sm:mt-8 lg:col-span-3 lg:mt-10"
-            />
-          </div>
-        </Reveal>
       </Section>
     )
   }
@@ -118,25 +118,32 @@ export const StatementSectionBlock: React.FC<Props> = ({
 
   return (
     <Section tone={tone}>
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-7">
+      <div className="tone-ink relative isolate mx-auto max-w-6xl overflow-hidden">
+        {hasImage && (
+          <Media
+            resource={image}
+            fill
+            imgClassName="object-cover"
+            size="(min-width: 1280px) 1200px, 100vw"
+          />
+        )}
+
+        <div aria-hidden="true" className="absolute inset-0 bg-background/70" />
+
+        <Reveal className="relative z-10 flex min-h-[28rem] flex-col items-center justify-center px-6 py-16 text-center md:min-h-[34rem] md:px-12">
           <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
+
           {heading && (
-            <h2 className="max-w-[20ch] text-section text-balance text-foreground">
+            <h2 className="mb-6 max-w-[18ch] text-section text-balance text-foreground">
               {renderLines(heading)}
             </h2>
           )}
+
+          <div className="max-w-2xl [&_p]:text-center">{copy}</div>
+
           {cta && <div className="mt-8">{cta}</div>}
-        </div>
-        <Reveal className="lg:col-span-5 lg:pt-2">{copy}</Reveal>
-      </div>
-      {hasImage && (
-        <Reveal delay={120}>
-          <div className="media-frame relative mt-12 aspect-4/3 md:mt-16 lg:aspect-21/9">
-            <Media resource={image} fill imgClassName="object-cover" size="(min-width: 1280px) 1200px, 100vw" />
-          </div>
         </Reveal>
-      )}
+      </div>
     </Section>
   )
 }

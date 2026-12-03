@@ -5,6 +5,7 @@ import { Section, toneFromBackground } from '@/components/Section'
 import { SectionHeader } from '@/components/SectionHeader'
 import { Reveal } from '@/components/Reveal'
 import { Media } from '@/components/Media'
+
 import { MediaPlaceholder } from '@/components/MediaPlaceholder'
 import { cn } from '@/utilities/ui'
 
@@ -27,7 +28,7 @@ export const ProgramsGridBlock: React.FC<Props> = ({
     <Section tone={tone}>
       {layout === 'showcase' ? (
         <>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-16">
+          <div className="grid grid-cols-1 gap-6">
             <div className="lg:col-span-7">
               <SectionHeader eyebrow={eyebrow} heading={heading} />
             </div>
@@ -40,30 +41,33 @@ export const ProgramsGridBlock: React.FC<Props> = ({
           <ul
             tabIndex={0}
             aria-label={heading || 'Programs'}
-            className="scrollbar-hide -mx-4 md:-mx-8 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 md:px-8 pb-2 md:mt-16 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0"
+            className="scrollbar-hide -mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 scroll-px-4 sm:grid sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 md:mt-16"
           >
             {items.map((item, i) => {
               const hasImage = item.image && typeof item.image !== 'number'
+
               return (
                 <Reveal
                   as="li"
                   key={i}
                   delay={i * 60}
-                  className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-auto"
+                  className="w-[78%] shrink-0 snap-start sm:w-auto sm:min-w-0"
                 >
-                  <div className="media-frame media-zoom relative aspect-3/4">
+                  <div className="media-frame media-zoom relative aspect-[4/3] w-full overflow-hidden">
                     {hasImage ? (
                       <Media
                         resource={item.image!}
                         fill
                         imgClassName="object-cover"
-                        size="(min-width: 1024px) 25vw, 78vw"
+                        size="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 78vw"
                       />
                     ) : (
                       <MediaPlaceholder />
                     )}
                   </div>
+
                   <h3 className="mt-5 text-title text-foreground">{item.title}</h3>
+
                   <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-muted-foreground">
                     {item.description}
                   </p>

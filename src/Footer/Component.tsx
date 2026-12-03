@@ -40,14 +40,13 @@ export async function Footer() {
   const newsletterHeading = footerData?.newsletter?.heading || 'Newsletter'
   const newsletterSubheading = footerData?.newsletter?.subheading || 'Subscribe to AI Pulse'
 
-  const copyrightTemplate =
-    footerData?.copyrightText || '© {year} Beyond AI. All rights reserved.'
+  const copyrightTemplate = footerData?.copyrightText || '© {year} Beyond AI. All rights reserved.'
   const copyright = copyrightTemplate.replace('{year}', String(new Date().getFullYear()))
 
   const social = siteSettings?.socialLinks
 
   return (
-    <footer className="tone-muted mt-auto border-t border-border">
+    <footer className="tone-ink mt-auto border-t border-border">
       <div className="container">
         <div
           id="footer-newsletter"
@@ -64,7 +63,11 @@ export async function Footer() {
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 py-14 md:grid-cols-4 lg:grid-cols-12">
           <div className="col-span-2 md:col-span-4 lg:col-span-4">
-            <Link href="/" className="inline-block text-foreground" aria-label={`${logoAlt ?? 'Beyond AI'} home`}>
+            <Link
+              href="/"
+              className="inline-block text-foreground"
+              aria-label={`${logoAlt ?? 'Beyond AI'} home`}
+            >
               <SiteLogo src={logoUrl} alt={logoAlt} height={logoHeight} />
             </Link>
             <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-muted-foreground">
@@ -118,7 +121,10 @@ export async function Footer() {
                   </a>
                 )}
                 {siteSettings?.contactPhone && (
-                  <a href={`tel:${siteSettings.contactPhone.replace(/\s+/g, '')}`} className={linkClass}>
+                  <a
+                    href={`tel:${siteSettings.contactPhone.replace(/\s+/g, '')}`}
+                    className={linkClass}
+                  >
                     {siteSettings.contactPhone}
                   </a>
                 )}
@@ -135,10 +141,22 @@ export async function Footer() {
         <div className="flex flex-col gap-3 border-t border-border py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>{copyright}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-            <Link href="/privacy" className="inline-flex min-h-8 items-center hover:text-foreground">
+            <Link
+              href="/privacy"
+              className="inline-flex min-h-8 items-center hover:text-foreground"
+            >
               Privacy
             </Link>
           </div>
+        </div>
+
+        <div className="flex items-center justify-center px-4 py-8 text-foreground/10 select-none">
+          <p
+            aria-hidden="true"
+            className="text-center font-heading text-[clamp(2.5rem,12vw,12rem)] leading-none tracking-tight"
+          >
+            BeyondAI.Africa
+          </p>
         </div>
       </div>
     </footer>

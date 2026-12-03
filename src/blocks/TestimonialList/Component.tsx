@@ -22,26 +22,31 @@ export const TestimonialListBlock: React.FC<Props> = ({ eyebrow, heading, items 
   if (!items || items.length === 0) return null
 
   return (
-    <Section>
+    <Section tone="ink">
       <SectionHeader eyebrow={eyebrow} heading={heading} />
+
       <ul
         className={cn(
-          'mt-12 grid grid-cols-1 gap-3 md:mt-16',
-          items.length === 2 || items.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3',
+          'mt-12 grid grid-cols-1 gap-4 md:mt-16',
+          items.length === 2 || items.length === 4
+            ? 'md:grid-cols-2'
+            : 'md:grid-cols-2 lg:grid-cols-3',
         )}
       >
         {items.map((item, i) => (
           <Reveal as="li" key={i} delay={i * 80}>
-            <figure className="flex h-full flex-col border border-border bg-muted p-7 md:p-10 lg:p-12">
+            <figure className="flex h-full flex-col border border-border bg-card p-7 transition-colors duration-200 hover:border-foreground/30 md:p-10 lg:p-12">
               <span
                 aria-hidden="true"
                 className="font-heading text-[5rem] leading-[0.6] font-bold text-primary"
               >
                 &ldquo;
               </span>
+
               <blockquote className="mt-6 flex-1 text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] leading-[1.35] font-medium tracking-[-0.015em] text-balance text-foreground">
                 <p>{item.quote}</p>
               </blockquote>
+
               <figcaption className="mt-10 flex items-center gap-4 border-t border-border pt-6">
                 {item.avatar && typeof item.avatar !== 'number' ? (
                   <div className="media-frame relative size-12 shrink-0 overflow-hidden">
@@ -55,6 +60,7 @@ export const TestimonialListBlock: React.FC<Props> = ({ eyebrow, heading, items 
                     {initials(item.author)}
                   </span>
                 )}
+
                 <div>
                   <p className="font-semibold text-foreground">{item.author}</p>
                   {item.role && <p className="text-sm text-muted-foreground">{item.role}</p>}
