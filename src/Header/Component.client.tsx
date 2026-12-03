@@ -180,7 +180,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                       className={cn(
                         'flex h-10 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium transition-colors duration-200 [&::-webkit-details-marker]:hidden',
                         involvedIsActive
-                          ? 'bg-primary text-primary-foreground'
+                          ? 'text-foreground'
                           : 'text-foreground/75 hover:bg-foreground/10 hover:text-foreground',
                       )}
                     >
