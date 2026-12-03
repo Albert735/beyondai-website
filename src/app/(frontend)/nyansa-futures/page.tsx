@@ -20,7 +20,6 @@ import {
   UserGroup,
 } from '@/components/Icon'
 import { Highlight } from '@/components/Highlight'
-import { cn } from '@/utilities/ui'
 import { FAQ } from '@/components/FAQ'
 import RichText from '@/components/RichText'
 import { Media } from '@/components/Media'
@@ -38,7 +37,6 @@ import { StatBand } from '@/components/StatBand'
 import { PhotoMarquee } from '@/components/PhotoMarquee'
 import { PhotoCta } from '@/components/PhotoCta'
 import { eventDateRange } from '@/utilities/formatEventDate'
-
 
 const pick = <T,>(text: string, rules: [RegExp, T][], fallback: T) =>
   rules.find(([re]) => re.test(text))?.[1] ?? fallback
@@ -99,20 +97,29 @@ export default async function NyansaFuturesPage() {
     ...(data?.attendUrl
       ? [{ label: 'Register to attend', href: data.attendUrl, variant: 'primary' as const }]
       : []),
-    { label: 'Become a sponsor', href: data?.sponsorUrl || '/become-a-sponsor', variant: 'outline' },
+    {
+      label: 'Become a sponsor',
+      href: data?.sponsorUrl || '/become-a-sponsor',
+      variant: 'outline',
+    },
   ]
 
   const upcoming = await getUpcomingEvents(12)
   const conference = upcoming.find((e) => e.eventType === 'nyansa-futures') ?? null
   const marquee = conference
-    ? ['Nyansa Futures', eventDateRange(conference.date, conference.endDate), conference.location ?? '']
+    ? [
+        'Nyansa Futures',
+        eventDateRange(conference.date, conference.endDate),
+        conference.location ?? '',
+      ]
     : []
 
   const cmsHero = cmsPage?.hero
   const aboutImage = data?.heroImage && typeof data.heroImage !== 'number' ? data.heroImage : null
   const gallery = await getGalleryPhotos(30)
-  const photos = aboutImage ? [aboutImage, ...gallery.filter((m) => m.id !== aboutImage.id)] : gallery
-  const mosaic = photos.slice(0, 3)
+  const photos = aboutImage
+    ? [aboutImage, ...gallery.filter((m) => m.id !== aboutImage.id)]
+    : gallery
   const strip = photos.slice(3, 13)
   const formatPhoto = photos[13] ?? photos[1] ?? null
   const outcomesPhoto = photos[14] ?? photos[2] ?? null
@@ -162,32 +169,10 @@ export default async function NyansaFuturesPage() {
               </div>
             </div>
           </Reveal>
-          {mosaic.length > 0 && (
-            <div className="mt-14 grid grid-cols-2 gap-3 md:mt-20 lg:grid-cols-12 lg:items-start lg:gap-5">
-              {mosaic.map((photo, i) => (
-                <Reveal
-                  key={photo.id}
-                  delay={i * 80}
-                  className={cn(
-                    i === 0 && 'col-span-2 lg:col-span-6',
-                    i === 1 && 'lg:col-span-3 lg:mt-24',
-                    i === 2 && 'lg:col-span-3 lg:mt-10',
-                  )}
-                >
-                  <div className={cn('media-frame relative', i === 0 ? 'aspect-[16/11]' : 'aspect-[3/4]')}>
-                    <Media
-                      resource={photo}
-                      fill
-                      imgClassName="object-cover"
-                      size={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
-                    />
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          )}
         </Section>
       )}
+
+      <PhotoMarquee photos={strip} label="Moments from past convenings" />
 
       {data?.whyItMatters && (
         <Section tone="ink">
@@ -206,8 +191,6 @@ export default async function NyansaFuturesPage() {
           </Reveal>
         </Section>
       )}
-
-      <PhotoMarquee photos={strip} label="Moments from past convenings" />
 
       {attendees.length > 0 && (
         <Section tone="muted">
@@ -286,7 +269,10 @@ export default async function NyansaFuturesPage() {
               return (
                 <Reveal key={i} as="li" delay={(i % 3) * 60}>
                   <div className="group flex h-full min-h-64 flex-col gap-8 border border-border bg-ink-2 p-6 transition-colors duration-300 hover:border-primary md:p-8">
-                    <Icon className="size-9 text-primary transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.5} />
+                    <Icon
+                      className="size-9 text-primary transition-transform duration-300 group-hover:-translate-y-0.5"
+                      strokeWidth={1.5}
+                    />
                     <div className="mt-auto">
                       <h3 className="text-title text-foreground">{item.theme}</h3>
                       {item.description && (
