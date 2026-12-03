@@ -25,36 +25,16 @@ type NavItem = {
   newTab?: boolean
 }
 
-// These labels keep long CMS names short in the navbar.
-const SHORT_LABELS: Record<string, string> = {
-  'about us': 'About',
-  'upcoming events': 'Events',
-  'latest articles': 'Articles',
-  'news & articles': 'Articles',
-  'photo gallery': 'Gallery',
-}
+const INVOLVED_FALLBACKS = [
+  { key: 'sponsor', label: 'Sponsors', href: '/sponsors' },
+  { key: 'volunteer', label: 'Volunteer', href: '/volunteer' },
+  { key: 'contact', label: 'Contact', href: '/contact' },
+]
 
-// Normalize paths so links with or without trailing slashes match.
-const normalizePath = (href: string) => {
-  const path = href.split(/[?#]/)[0].replace(/\/+$/, '')
-  return path || '/'
-}
-
-// const isInvolvedPath = (href: string) => {
-//   const path = normalizePath(href)
-//   return path.startsWith('/sponsor') || path.startsWith('/volunteer') || path.startsWith('/contact')
-// }
-
-const getShortLabel = (item: NavItem) => {
-  const path = normalizePath(item.href)
-
-  // Use the route to set short labels even if the CMS label is longer.
-  if (path === '/about') return 'About'
-  if (path === '/events') return 'Events'
-  if (path === '/posts') return 'Articles'
-  if (path === '/gallery') return 'Gallery'
-
-  return SHORT_LABELS[item.label.trim().toLowerCase()] ?? item.label
+const involvedKey = (item: NavItem) => {
+  const path = item.href.split(/[?#]/)[0].toLowerCase()
+  const label = item.label.toLowerCase()
+  return INVOLVED_FALLBACKS.find(({ key }) => path.includes(key) || label.includes(key))?.key
 }
 
 const NavLink: React.FC<{
@@ -67,7 +47,6 @@ const NavLink: React.FC<{
 }> = ({ href, className, newTab, active, onClick, children }) => {
   const [intent, setIntent] = useState(false)
 
-  // Prefetch the destination after hover or keyboard focus.
   const armPrefetch = () => setIntent(true)
 
   return (
@@ -98,14 +77,12 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   const mobileDropdownRef = useRef<HTMLDetailsElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
 
-  // Close menus when the user navigates to another page.
   useEffect(() => {
     dialogRef.current?.close()
     desktopDropdownRef.current?.removeAttribute('open')
     mobileDropdownRef.current?.removeAttribute('open')
   }, [pathname])
 
-  // Close the desktop dropdown when the user clicks outside it.
   useEffect(() => {
     const closeDropdownOnOutsideClick = (event: PointerEvent) => {
       if (!desktopDropdownRef.current?.contains(event.target as Node)) {
@@ -119,7 +96,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
     }
   }, [])
 
-  // Read the nav links from Payload, falling back to the default links if empty.
   const navItemsFromCMS: NavItem[] = (data?.navItems ?? []).map((item) => ({
     label: item.link?.label ?? '',
     href: resolveLinkHref(item.link),
@@ -128,43 +104,13 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
   const allNavItems = navItemsFromCMS.length > 0 ? navItemsFromCMS : DEFAULT_HEADER_NAV_ITEMS
 
-  const primaryNavItems = allNavItems
-    .filter((item) => {
-      const path = normalizePath(item.href)
+  const primaryNavItems = allNavItems.filter((item) => !involvedKey(item))
 
-      // Keep Nyansa Futures in the main navigation.
-      // Sponsors, Volunteer, and Contact live in the Get Involved dropdown.
-      return !['/sponsors', '/volunteer', '/contact'].includes(path)
-    })
-    .map((item) => ({
-      ...item,
-      label: getShortLabel(item),
-    }))
+  const involvedItems: NavItem[] = INVOLVED_FALLBACKS.map(
+    ({ key, label, href }) =>
+      allNavItems.find((item) => involvedKey(item) === key) ?? { label, href },
+  )
 
-  // Use the CMS destination when it exists; otherwise use the standard site route.
-  const getInvolvedLink = (key: 'sponsor' | 'volunteer' | 'contact', fallback: NavItem) =>
-    allNavItems.find((item) => {
-      const path = normalizePath(item.href)
-      const label = item.label.toLowerCase()
-      return path.includes(key) || label.includes(key)
-    }) ?? fallback
-
-  const involvedItems = [
-    getInvolvedLink('sponsor', {
-      label: 'Sponsors',
-      href: '/sponsors',
-    }),
-    getInvolvedLink('volunteer', {
-      label: 'Volunteer',
-      href: '/volunteer',
-    }),
-    getInvolvedLink('contact', {
-      label: 'Contact',
-      href: '/contact',
-    }),
-  ]
-
-  // Resolve the optional Payload CTA or use the site's default CTA.
   const cta = data?.ctaButton
   const resolvedCta = cta?.link?.label
     ? {
@@ -185,13 +131,11 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
   return (
     <>
-      {/* Reserves space for the navbar, which is positioned over the page. */}
       <div aria-hidden="true" className="h-16 md:h-[4.5rem]" />
 
       <header className="tone-ink absolute inset-x-0 top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/90">
         <div className="container">
           <div className="flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
-            {/* The logo is also the Home link. */}
             <Link
               href="/"
               className="shrink-0 text-foreground"
@@ -206,7 +150,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               />
             </Link>
 
-            {/* Desktop navigation. */}
             <nav aria-label="Main" className="hidden xl:block">
               <ul className="flex items-center gap-1">
                 {primaryNavItems.map((item) => {
@@ -219,7 +162,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                         newTab={item.newTab}
                         active={active}
                         className={cn(
-                          'inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200',
+                          'inline-flex h-10 items-center px-4 text-sm font-medium transition-colors duration-200',
                           active
                             ? 'bg-primary text-primary-foreground'
                             : 'text-foreground/75 hover:bg-foreground/10 hover:text-foreground',
@@ -231,12 +174,11 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                   )
                 })}
 
-                {/* Native details provides keyboard-accessible dropdown behavior. */}
                 <li>
                   <details ref={desktopDropdownRef} className="group relative">
                     <summary
                       className={cn(
-                        'flex h-10 cursor-pointer list-none items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-200 [&::-webkit-details-marker]:hidden',
+                        'flex h-10 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium transition-colors duration-200 [&::-webkit-details-marker]:hidden',
                         involvedIsActive
                           ? 'bg-primary text-primary-foreground'
                           : 'text-foreground/75 hover:bg-foreground/10 hover:text-foreground',
@@ -249,8 +191,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                       />
                     </summary>
 
-                    {/* This panel fades and slides in when the dropdown opens. */}
-                    <div className="absolute top-full right-0 z-50 mt-3 min-w-52 origin-top-right rounded-2xl border border-border bg-background p-2 text-foreground shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-200">
+                    <div className="absolute top-full right-0 z-50 mt-3 min-w-52 origin-top-right border border-border bg-background p-2 text-foreground shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-200">
                       <ul id="desktop-get-involved-menu" className="flex flex-col">
                         {involvedItems.map((item) => (
                           <li key={item.href + item.label}>
@@ -260,7 +201,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                               active={isActive(item.href)}
                               onClick={() => desktopDropdownRef.current?.removeAttribute('open')}
                               className={cn(
-                                'flex rounded-xl px-4 py-3 text-sm transition-colors',
+                                'flex px-4 py-3 text-sm transition-colors',
                                 isActive(item.href)
                                   ? 'bg-primary/15 text-foreground'
                                   : 'text-foreground/75 hover:bg-foreground/[0.06] hover:text-foreground',
@@ -283,13 +224,12 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                   href={resolvedCta.href}
                   newTab={resolvedCta.newTab}
                   size="sm"
-                  className="hidden rounded-full sm:inline-flex"
+                  className="hidden sm:inline-flex"
                 >
                   {resolvedCta.label}
                 </ButtonLink>
               )}
 
-              {/* The full-screen menu appears below the desktop breakpoint. */}
               <button
                 type="button"
                 className="inline-flex h-11 items-center gap-2 px-3 text-sm font-semibold text-foreground hover:bg-foreground/[0.06] xl:hidden"
@@ -305,7 +245,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
           </div>
         </div>
 
-        {/* Mobile menu dialog. */}
         <dialog
           ref={dialogRef}
           id="site-menu"
@@ -337,7 +276,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             </button>
           </div>
 
-          {/* Mobile menu uses the same short links as desktop. */}
           <nav
             aria-label="Main"
             className="container flex-1 overflow-y-auto py-4"
@@ -370,7 +308,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 )
               })}
 
-              {/* On mobile, Get Involved expands into an animated nested list. */}
               <li className="border-b border-border motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both motion-safe:duration-500">
                 <details ref={mobileDropdownRef} className="group">
                   <summary
@@ -419,7 +356,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 newTab={resolvedCta.newTab}
                 size="lg"
                 arrow
-                className="w-full rounded-full"
+                className="w-full"
               >
                 {resolvedCta.label}
               </ButtonLink>

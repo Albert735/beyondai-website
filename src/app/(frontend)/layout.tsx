@@ -50,15 +50,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const faviconUrl = favicon?.url
 
   return (
-    <html className={`${luxeUno.variable} ${geistMono.variable}`} lang="en" data-scroll-behavior="smooth">
+    <html
+      className={`${luxeUno.variable} ${geistMono.variable}`}
+      lang="en"
+      data-scroll-behavior="smooth"
+    >
       <head>
         {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
         {faviconUrl ? (
           <link href={faviconUrl} rel="icon" />
         ) : (
           <>
-            <link href="/favicon.ico" rel="icon" sizes="32x32" />
-            <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+            <link href="/favicon.ico" rel="icon" sizes="48x48" />
+            <link href="/icon.png" rel="icon" type="image/png" sizes="192x192" />
+            <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
           </>
         )}
       </head>

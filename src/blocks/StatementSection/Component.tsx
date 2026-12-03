@@ -21,7 +21,7 @@ const CollageCell: React.FC<{
   className?: string
   size?: string
 }> = ({ resource, className, size = '(min-width: 1024px) 33vw, 50vw' }) => (
-  <div className={cn('media-frame relative overflow-hidden rounded-2xl', className)}>
+  <div className={cn('media-frame relative overflow-hidden', className)}>
     {resource && typeof resource !== 'number' ? (
       <Media resource={resource} fill imgClassName="object-cover" size={size} />
     ) : (
@@ -54,7 +54,7 @@ export const StatementSectionBlock: React.FC<Props> = ({
       variant="outline"
       arrow
       newTab={sideCtaLink?.newTab ? true : undefined}
-      className="w-full rounded-full sm:w-auto"
+      className="w-full sm:w-auto"
     >
       {sideCtaLabel}
     </ButtonLink>
@@ -62,9 +62,7 @@ export const StatementSectionBlock: React.FC<Props> = ({
 
   const copy = (
     <div>
-      {showIcon && (
-        <span aria-hidden="true" className="mb-5 block size-2.5 rounded-full bg-primary" />
-      )}
+      {showIcon && <span aria-hidden="true" className="mb-5 inline-block size-2.5 bg-primary" />}
 
       {subheading && <h3 className="mb-4 text-title text-foreground">{subheading}</h3>}
 
@@ -119,8 +117,8 @@ export const StatementSectionBlock: React.FC<Props> = ({
   const hasImage = image && typeof image !== 'number'
 
   return (
-    <Section>
-      <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl bg-ink">
+    <Section tone={tone}>
+      <div className="tone-ink relative isolate mx-auto max-w-6xl overflow-hidden">
         {hasImage && (
           <Media
             resource={image}
@@ -130,35 +128,20 @@ export const StatementSectionBlock: React.FC<Props> = ({
           />
         )}
 
-        <div aria-hidden="true" className="absolute inset-0 bg-black/55" />
+        <div aria-hidden="true" className="absolute inset-0 bg-background/70" />
 
         <Reveal className="relative z-10 flex min-h-[28rem] flex-col items-center justify-center px-6 py-16 text-center md:min-h-[34rem] md:px-12">
-          <Eyebrow className="mb-5 text-white">{eyebrow}</Eyebrow>
+          <Eyebrow className="mb-5">{eyebrow}</Eyebrow>
 
           {heading && (
-            <h2 className="max-w-[18ch] text-balance text-4xl font-semibold tracking-tight text-white md:text-6xl">
+            <h2 className="mb-6 max-w-[18ch] text-section text-balance text-foreground">
               {renderLines(heading)}
             </h2>
           )}
 
-          {subheading && <h3 className="mt-5 text-lg text-white md:text-xl">{subheading}</h3>}
+          <div className="max-w-2xl [&_p]:text-center">{copy}</div>
 
-          {body && (
-            <div className="mt-3 max-w-2xl text-base leading-relaxed text-white/85 [&_h2]:text-white [&_h3]:text-white [&_li]:text-white/85 [&_p]:text-white/85 [&_strong]:text-white">
-              <RichText data={body} enableGutter={false} />
-            </div>
-          )}
-
-          {hasSideCta && (
-            <ButtonLink
-              href={sideCtaHref}
-              variant="default"
-              newTab={sideCtaLink?.newTab ? true : undefined}
-              className="mt-7 rounded-full bg-white px-6 text-foreground hover:bg-white/90"
-            >
-              {sideCtaLabel}
-            </ButtonLink>
-          )}
+          {cta && <div className="mt-8">{cta}</div>}
         </Reveal>
       </div>
     </Section>

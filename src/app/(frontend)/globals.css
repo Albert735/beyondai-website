@@ -251,6 +251,12 @@
     padding-block: clamp(3rem, 2.25rem + 3vw, 5rem);
   }
 
+  .tone-default:is(.section-y, .section-y-sm) + .tone-default:is(.section-y, .section-y-sm),
+  .tone-muted:is(.section-y, .section-y-sm) + .tone-muted:is(.section-y, .section-y-sm),
+  .tone-ink:is(.section-y, .section-y-sm) + .tone-ink:is(.section-y, .section-y-sm) {
+    padding-top: 0;
+  }
+
   .eyebrow {
     display: inline-flex;
     align-items: center;
