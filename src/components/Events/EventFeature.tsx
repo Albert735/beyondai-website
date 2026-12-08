@@ -70,9 +70,7 @@ export const EventFeature: React.FC<{ event: Event; headingLevel?: 'h2' | 'h3' }
             </Link>
           </Heading>
           {excerpt && (
-            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-              {excerpt}
-            </p>
+            <p className="mt-2 line-clamp-2 leading-relaxed text-muted-foreground">{excerpt}</p>
           )}
         </div>
 
