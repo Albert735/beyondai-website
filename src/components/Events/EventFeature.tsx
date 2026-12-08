@@ -27,14 +27,14 @@ export const EventFeature: React.FC<{ event: Event; headingLevel?: 'h2' | 'h3' }
   ]
 
   return (
-    <article className="group relative grid grid-cols-1 border border-border bg-card transition-colors duration-200 hover:border-foreground/30 lg:grid-cols-12">
-      <div className="media-frame media-zoom relative aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[30rem]">
+    <article className="group relative grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-card transition-all duration-200 hover:border-foreground/30 hover:shadow-md lg:grid-cols-12">
+      <div className="media-frame media-zoom relative aspect-[16/9] lg:col-span-5 lg:aspect-auto lg:min-h-[17rem]">
         {media && typeof media !== 'number' ? (
           <Media
             resource={media}
             fill
             imgClassName="object-cover"
-            size="(min-width: 1024px) 760px, 100vw"
+            size="(min-width: 1024px) 480px, 100vw"
           />
         ) : (
           <MediaPlaceholder label={eventTypeLabel(eventType)} />
@@ -43,7 +43,10 @@ export const EventFeature: React.FC<{ event: Event; headingLevel?: 'h2' | 'h3' }
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-2/3 bg-gradient-to-b from-[oklch(14%_0.02_260/0.75)] to-transparent"
         />
-        <div aria-hidden="true" className="absolute top-3 left-4 flex items-start gap-2 md:top-4 md:left-6">
+        <div
+          aria-hidden="true"
+          className="absolute top-3 left-4 flex items-start gap-2 md:top-4 md:left-6"
+        >
           <span className="font-heading text-[4.5rem] leading-[0.9] font-extrabold tracking-[-0.05em] text-transparent tabular-nums [-webkit-text-stroke:1.75px_var(--primary)] md:text-[5.5rem]">
             {day}
           </span>
@@ -55,37 +58,37 @@ export const EventFeature: React.FC<{ event: Event; headingLevel?: 'h2' | 'h3' }
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 p-6 sm:p-8 lg:col-span-5 lg:p-10">
-        <span className="dateline inline-flex h-7 w-fit items-center bg-foreground px-2.5 text-background">
+      <div className="flex flex-col gap-4 p-5 sm:p-6 lg:col-span-7">
+        <span className="dateline inline-flex h-6 w-fit items-center  bg-foreground px-3 text-[0.6875rem] text-background">
           {eventTypeLabel(eventType)}
         </span>
 
         <div>
-          <Heading className="text-[clamp(1.625rem,1.3rem+1.3vw,2.375rem)] leading-[1.1] text-balance text-foreground">
+          <Heading className="text-[clamp(1.25rem,1.1rem+0.6vw,1.625rem)] leading-tight text-balance text-foreground">
             <Link href={href} className="stretched-link">
               {title}
             </Link>
           </Heading>
           {excerpt && (
-            <p className="mt-4 line-clamp-3 text-[0.9375rem] leading-relaxed text-muted-foreground">
+            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
               {excerpt}
             </p>
           )}
         </div>
 
-        <dl className="grid gap-3 border-t border-border pt-5">
+        <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-foreground">
           {facts.map(({ Icon, label, value }) => (
-            <div key={label} className="flex items-start gap-3 text-[0.9375rem]">
+            <div key={label} className="flex min-w-0 items-center gap-2">
               <dt className="flex shrink-0 items-center">
-                <Icon aria-hidden="true" className="mt-0.5 size-4 text-muted-foreground" />
+                <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
                 <span className="sr-only">{label}</span>
               </dt>
-              <dd className="min-w-0 text-foreground">{value}</dd>
+              <dd className="min-w-0">{value}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="relative z-10 mt-auto flex flex-col gap-3 sm:flex-row">
+        <div className="relative z-10 mt-auto flex flex-col gap-2 pt-1 sm:flex-row">
           {isUpcoming(event) && lumaEventUrl && (
             <ButtonLink href={lumaEventUrl} className="w-full sm:w-auto">
               Register on Luma
